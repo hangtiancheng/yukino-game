@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #faf9f5;
+  --color-card: #fffdf9;
+  --color-line: #e4dfd1;
+  --color-ink: #201e1a;
+  --color-ink-soft: #6f6b62;
+  --color-clay: #d97757;
+  --color-clay-deep: #b95538;
+  --color-well: #26221d;
+
+  --font-sans:
+    "Yukino", "Maple Mono", Menlo, "Cascadia Code", "Sarasa Gothic SC",
+    "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-display:
+    "Yukino", "Maple Mono", Menlo, "Cascadia Code", "Sarasa Gothic SC",
+    "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-mono:
+    "Yukino", "Maple Mono", Menlo, "Cascadia Code", "Sarasa Gothic SC",
+    "PingFang SC", "Microsoft YaHei", monospace;
+}
+
+@layer base {
+  html {
+    @apply font-sans;
+  }
+
+  body {
+    @apply bg-paper text-ink;
+  }
+
+  :focus-visible {
+    @apply outline-[3px] outline-solid outline-clay outline-offset-2;
+  }
+
+  ::selection {
+    @apply bg-clay text-paper;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      @apply [animation-duration:0.001ms]! [animation-iteration-count:1]! [transition-duration:0.001ms]! scroll-auto!;
+    }
+  }
+}
