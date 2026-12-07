@@ -48,7 +48,7 @@ export function ImmersiveGame(): ReactElement {
       />
       <div className="fixed top-4 right-4 z-30 flex flex-wrap gap-3">
         <button
-          className="hover:border-clay focus-visible:ring-clay rounded-md border border-[#3d382f] bg-[#26221d] px-4 py-2 text-xs font-semibold text-[#f2eee3] transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:opacity-50"
+          className="hover:border-clay focus-visible:ring-clay rounded-md border border-[#3d382f] bg-well px-4 py-2 text-xs font-semibold text-[#f2eee3] transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:opacity-50"
           disabled={!fullscreen.supported}
           onClick={fullscreen.toggleFullscreen}
           type="button"
