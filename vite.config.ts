@@ -6,14 +6,26 @@ import { resolve } from "path";
 
 const releaseId = `${packageJson.name}@${packageJson.version}`;
 
-export default defineConfig(({ command, isPreview }) => {
+export default defineConfig(async ({ command, isPreview, mode }) => {
   const base = command === "build" || isPreview ? "/yukino-game/" : "/";
+  const isDevelopmentServer =
+    command === "serve" &&
+    !isPreview &&
+    mode === "development" &&
+    process.env.NODE_ENV !== "production";
+  const sentryDsn = isDevelopmentServer ? "/sentry" : null;
+  const sentry = sentryDsn
+    ? (await import("@yukino.js/sentry/vite")).sentryPlugin({ dsn: sentryDsn })
+    : undefined;
+
   return {
     base,
     define: {
       __APP_VERSION__: JSON.stringify(releaseId),
+      __DEV_SENTRY_DSN__: JSON.stringify(sentryDsn),
     },
     plugins: [
+      sentry,
       VitePWA({
         registerType: "autoUpdate",
         includeAssets: [

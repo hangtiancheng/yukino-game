@@ -104,9 +104,9 @@ End-to-end tests run against the production build served by `vite preview` under
 
 ## Monitoring
 
-Set `VITE_YUKINO_SENTRY_DSN` at build time to a Yukino Sentry ingest endpoint, such as `https://telemetry.example.com/api/log`. Use an endpoint that accepts the SDK's JSON event batches. Existing Sentry.io DSNs use a different protocol. For a cross-origin endpoint, configure the collector to accept requests from the game's origin.
+Yukino Sentry runs only on the Vite development server. `pnpm dev` posts reports to the local `/sentry` endpoint. The Vite plugin writes them to `logs/sentry_*.jsonl` and uses development source maps to resolve error locations when available.
 
-Monitoring initializes only when the endpoint is configured. Set `VITE_YUKINO_SENTRY_SAMPLE_RATE` to a number from 0 to 1 to sample events. The default is 1. Reports include the mode and release.
+Set `VITE_YUKINO_SENTRY_SAMPLE_RATE` to a number from 0 to 1 to sample development events. The default is 1. Monitoring is disabled in production builds and `vite preview`.
 
 ## Deployment
 

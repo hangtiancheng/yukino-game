@@ -1,14 +1,5 @@
 import { z } from "zod";
 
-const endpointSchema = z
-  .string()
-  .trim()
-  .refine((endpoint) => {
-    if (endpoint.startsWith("/") && !endpoint.startsWith("//")) return true;
-    return /^https?:\/\//i.test(endpoint) && URL.canParse(endpoint);
-  });
-const rateSchema = z.coerce.number().min(0).max(1);
-
 let initialization:
   Promise<typeof import("@yukino.js/sentry") | undefined> | undefined;
 
@@ -26,22 +17,19 @@ export async function captureException(error: unknown): Promise<void> {
 async function bootstrapSentry(): Promise<
   typeof import("@yukino.js/sentry") | undefined
 > {
-  const endpoint = import.meta.env["VITE_YUKINO_SENTRY_DSN"];
-  if (!endpoint) return undefined;
-
-  const dsn = endpointSchema.safeParse(endpoint);
-  if (!dsn.success) {
-    console.warn("Invalid VITE_YUKINO_SENTRY_DSN");
+  if (!import.meta.env.DEV || typeof __DEV_SENTRY_DSN__ !== "string") {
     return undefined;
   }
 
-  const sampleRate = rateSchema.safeParse(
-    import.meta.env["VITE_YUKINO_SENTRY_SAMPLE_RATE"] ?? 1,
-  );
+  const sampleRate = z.coerce
+    .number()
+    .min(0)
+    .max(1)
+    .safeParse(import.meta.env["VITE_YUKINO_SENTRY_SAMPLE_RATE"] ?? 1);
   try {
     const sentry = await import("@yukino.js/sentry");
     sentry.init({
-      dsn: dsn.data,
+      dsn: __DEV_SENTRY_DSN__,
       projectId: "yukino-game",
       tracesSampleRate: sampleRate.success ? sampleRate.data : 1,
       beforeSend: (event) => ({
