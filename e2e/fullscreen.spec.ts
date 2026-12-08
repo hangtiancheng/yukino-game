@@ -25,3 +25,20 @@ test.describe("fullscreen route", (): void => {
     ).toBeVisible();
   });
 });
+
+test("preserves the active run when switching to fullscreen and back", async ({
+  page,
+}) => {
+  await page.goto("./");
+  await page.keyboard.press("Space");
+  const score = page.locator("yukino-score");
+  await expect(score).not.toHaveText("0000000");
+  await page.getByRole("link", { name: "Fullscreen", exact: true }).click();
+  await expect(page).toHaveURL(/\/fullscreen$/);
+  await expect(score).not.toHaveText("0000000");
+  await page.keyboard.press("Space");
+  await expect(page.getByRole("application")).toBeFocused();
+  await page.getByRole("link", { name: "Exit fullscreen" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(score).not.toHaveText("0000000");
+});

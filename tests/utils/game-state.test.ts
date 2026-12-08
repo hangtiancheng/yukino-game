@@ -6,6 +6,7 @@ import {
   createEmptyBoard,
   createInitialGameState,
   findFullRows,
+  getGravityDelayMs,
   lockCells,
   updateGameState,
 } from "@/utils";
@@ -80,6 +81,40 @@ describe("updateGameState basics", (): void => {
       state = updateGameState(state, { ...idleInput, softDrop: true }, STEP_MS);
     }
     expect((state.active?.y ?? -1) - startY).toBeGreaterThanOrEqual(2);
+  });
+
+  it("soft-drops one row when the normal gravity timer is nearly due", () => {
+    const state = { ...makeState(), fallAccumulatorMs: 990 };
+    const next = updateGameState(
+      state,
+      { ...idleInput, softDrop: true },
+      STEP_MS,
+    );
+    expect(next.active?.y).toBe((state.active?.y ?? -1) + 1);
+    expect(next.stats.score).toBe(1);
+    expect(next.stats.piecesLocked).toBe(0);
+
+    const released = updateGameState(next, idleInput, STEP_MS);
+    expect(released.active?.y).toBe(next.active?.y);
+    expect(released.stats.score).toBe(1);
+  });
+
+  it("keeps soft drop controllable on Hell even when gravity is due", () => {
+    const initial = createInitialGameState("hell", 1_234);
+    let state: GameState = {
+      ...initial,
+      phase: "running",
+      fallAccumulatorMs: getGravityDelayMs(initial.stats.level) - 1,
+    };
+    for (let index = 0; index < 6; index += 1) {
+      state = updateGameState(state, { ...idleInput, softDrop: true }, STEP_MS);
+    }
+
+    expect(state.active?.y).toBe((initial.active?.y ?? -1) + 3);
+    expect(state.stats.score).toBe(3);
+    expect(state.stats.hardDrops).toBe(0);
+    expect(state.stats.piecesLocked).toBe(0);
+    expect(pressAction(state, "hard-drop").stats.piecesLocked).toBe(1);
   });
 
   it("moves sideways on press and repeats after the DAS delay", (): void => {

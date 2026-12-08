@@ -1,8 +1,16 @@
 import "@testing-library/jest-dom/vitest";
 
-import { cleanup } from "@testing-library/react";
 import { afterEach } from "vitest";
 
-afterEach((): void => {
-  cleanup();
+afterEach(() => {
+  document.body.replaceChildren();
 });
+
+// jsdom exposes ElementInternals without the form-associated methods.
+if (typeof ElementInternals.prototype.setValidity !== "function") {
+  Object.defineProperties(ElementInternals.prototype, {
+    setFormValue: { value: () => undefined },
+    setValidity: { value: () => undefined },
+    validity: { get: () => ({ valid: true }) },
+  });
+}

@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import type { Meta, StoryObj } from "@storybook/web-components-vite";
 
 import type { LeaderboardEntry } from "@/schema";
 import { LeaderboardPanel } from "@/components/leaderboard-panel";
@@ -33,15 +33,15 @@ const entries: LeaderboardEntry[] = [
   },
 ];
 
-const meta: Meta<typeof LeaderboardPanel> = {
+const meta: Meta<Parameters<typeof LeaderboardPanel>[0]> = {
   args: { entries: [] },
-  component: LeaderboardPanel,
+  render: (args) => <LeaderboardPanel {...args} />,
   title: "Panels/LeaderboardPanel",
 };
 
 export default meta;
 
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<Parameters<typeof LeaderboardPanel>[0]>;
 
 export const Empty: Story = {};
 

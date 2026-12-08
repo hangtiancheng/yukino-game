@@ -1,63 +1,77 @@
-import { createBrowserRouter, RouterProvider } from "react-router";
-import type { ReactElement } from "react";
-import type { RouteObject } from "react-router";
+import { LitElement, customElement, nothing } from "@yukino.js/lit-jsx";
+import type { MaybeCompiledTemplateResult } from "@yukino.js/lit-jsx";
+import { HistoryLocation, router } from "@yukino.js/lit-jsx/community";
+import { isTemplateResult } from "lit/directive-helpers.js";
 
+import { captureException } from "@/services";
+import { FullscreenPage } from "./fullscreen-page";
+import { HomePage } from "./home-page";
+import { NotFoundPage } from "./not-found-page";
 import { RouteErrorElement } from "./route-error-element";
 
-async function loadHomeRoute(): Promise<{
-  Component: typeof import("./home-page").HomePage;
-}> {
-  const module = await import("./home-page");
-  return { Component: module.HomePage };
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+
+class GameLocation extends HistoryLocation {
+  override getPath(): string {
+    const path = super.getPath();
+    if (!base) return path;
+    if (path === base) return "/";
+    return path.startsWith(`${base}/`) ? path.slice(base.length) : "/404";
+  }
+
+  override createHref(path: string, search?: string): string {
+    return `${base}${super.createHref(path, search)}`;
+  }
+
+  override requestUrl(path: string, search?: string): string {
+    return new URL(this.createHref(path, search), location.origin).href;
+  }
 }
 
-async function loadFullscreenRoute(): Promise<{
-  Component: typeof import("./fullscreen-page").FullscreenPage;
-}> {
-  const module = await import("./fullscreen-page");
-  return { Component: module.FullscreenPage };
-}
+@customElement("yukino-app")
+export class AppRouter extends LitElement {
+  private unsubscribe: (() => void) | undefined;
 
-async function loadNotFoundRoute(): Promise<{
-  Component: typeof import("./not-found-page").NotFoundPage;
-}> {
-  const module = await import("./not-found-page");
-  return { Component: module.NotFoundPage };
-}
+  protected override createRenderRoot(): HTMLElement {
+    return this;
+  }
 
-const routes: RouteObject[] = [
-  {
-    HydrateFallback: RouteFallback,
-    errorElement: <RouteErrorElement />,
-    path: "/",
-    lazy: loadHomeRoute,
-  },
-  {
-    HydrateFallback: RouteFallback,
-    errorElement: <RouteErrorElement />,
-    path: "/fullscreen",
-    lazy: loadFullscreenRoute,
-  },
-  {
-    HydrateFallback: RouteFallback,
-    errorElement: <RouteErrorElement />,
-    path: "*",
-    lazy: loadNotFoundRoute,
-  },
-];
+  override connectedCallback(): void {
+    super.connectedCallback();
+    this.unsubscribe = router.onChange(() => this.requestUpdate());
+    router
+      .use(new GameLocation())
+      .configure([
+        { path: "/", element: HomePage },
+        { path: "/fullscreen", element: FullscreenPage },
+        { path: "*", element: NotFoundPage },
+      ])
+      .start();
+  }
 
-const router = createBrowserRouter(routes, {
-  basename: import.meta.env.BASE_URL,
-});
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this.unsubscribe?.();
+    router.stop();
+  }
 
-export function AppRouter(): ReactElement {
-  return <RouterProvider router={router} />;
-}
-
-function RouteFallback(): ReactElement {
-  return (
-    <div className="bg-paper text-ink-soft grid min-h-screen place-items-center text-sm font-medium">
-      Loading route
-    </div>
-  );
+  protected override render(): MaybeCompiledTemplateResult | typeof nothing {
+    try {
+      const path = router.getPath();
+      document.title =
+        path === "/"
+          ? "Yukino Game"
+          : path === "/fullscreen"
+            ? "Fullscreen · Yukino Game"
+            : "404 · Yukino Game";
+      const view = router.render();
+      if (view == null) return nothing;
+      if (!isTemplateResult(view))
+        throw new TypeError("Expected a route template.");
+      return view;
+    } catch (error: unknown) {
+      void captureException(error);
+      return <RouteErrorElement />;
+    }
+  }
 }

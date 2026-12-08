@@ -1,21 +1,21 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import type { Meta, StoryObj } from "@storybook/web-components-vite";
 
 import { DifficultySelector } from "@/components/difficulty-selector";
 
 function handleDifficultyChange(): void {}
 
-const meta: Meta<typeof DifficultySelector> = {
+const meta: Meta<Parameters<typeof DifficultySelector>[0]> = {
   args: {
     difficulty: "medium",
     onChange: handleDifficultyChange,
   },
-  component: DifficultySelector,
+  render: (args) => <DifficultySelector {...args} />,
   title: "Controls/DifficultySelector",
 };
 
 export default meta;
 
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<Parameters<typeof DifficultySelector>[0]>;
 
 export const MediumSelected: Story = {};
 

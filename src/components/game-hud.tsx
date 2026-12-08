@@ -1,81 +1,55 @@
-import { gsap } from "gsap";
-import { useEffect, useRef, useState } from "react";
-import type { ReactElement } from "react";
+import type { TemplateResult } from "@yukino.js/lit-jsx";
 
-import type { GameStats } from "@/types";
 import type { Difficulty } from "@/schema";
-import { useReducedMotion } from "@/hooks";
+import type { GameStats } from "@/types";
+import { AnimatedScore } from "./animated-score";
 
 interface GameHudProps {
   difficulty: Difficulty;
   stats: GameStats;
+  best?: number;
 }
 
-export function GameHud({ difficulty, stats }: GameHudProps): ReactElement {
-  const displayedScore = useAnimatedScore(stats.score);
+export function GameHud({
+  difficulty,
+  stats,
+  best = 0,
+}: GameHudProps): TemplateResult {
+  const elapsedSeconds = Math.floor(stats.elapsedMs / 1000);
+  const minutes = Math.floor(elapsedSeconds / 60)
+    .toString()
+    .padStart(2, "0");
+  const seconds = (elapsedSeconds % 60).toString().padStart(2, "0");
+
   return (
-    <div className="border-line bg-card flex flex-wrap items-center gap-x-8 gap-y-2 rounded-xl border px-5 py-3">
-      <HudItem
-        label="Score"
-        value={displayedScore.toString().padStart(7, "0")}
-      />
-      <HudItem label="Lines" value={stats.lines.toString()} />
-      <HudItem label="Level" value={stats.level.toString()} />
-      <HudItem label={difficulty} value={formatTime(stats.elapsedMs)} />
+    <section class="score-panel" aria-label="Run statistics">
+      <div class="score-primary">
+        <div class="score-readout">
+          <span>Score</span>
+          <strong>
+            <AnimatedScore value={stats.score} />
+          </strong>
+        </div>
+        <div class="score-best">
+          <span>Best</span>
+          <strong>{best.toLocaleString("en-US")}</strong>
+        </div>
+      </div>
+      <div class="score-metrics">
+        <HudItem label="Lines" value={stats.lines} />
+        <HudItem label="Level" value={stats.level} />
+        <HudItem label="Time" value={`${minutes}:${seconds}`} />
+      </div>
+      <span class="sr-only">Difficulty {difficulty}</span>
+    </section>
+  );
+}
+
+function HudItem({ label, value }: { label: string; value: number | string }) {
+  return (
+    <div class="hud-item">
+      <span>{label}</span>
+      <strong>{value}</strong>
     </div>
   );
-}
-
-function useAnimatedScore(score: number): number {
-  const reducedMotion = useReducedMotion();
-  const previousScoreRef = useRef<number>(score);
-  const [displayedScore, setDisplayedScore] = useState<number>(score);
-
-  useEffect((): (() => void) | undefined => {
-    if (reducedMotion) {
-      previousScoreRef.current = score;
-      return undefined;
-    }
-    const tweenState = { value: previousScoreRef.current };
-    const tween = gsap.to(tweenState, {
-      duration: 0.35,
-      ease: "power2.out",
-      onComplete: (): void => {
-        previousScoreRef.current = score;
-        setDisplayedScore(score);
-      },
-      onUpdate: (): void => {
-        setDisplayedScore(Math.floor(tweenState.value));
-      },
-      value: score,
-    });
-    return (): void => {
-      previousScoreRef.current = score;
-      tween.kill();
-    };
-  }, [reducedMotion, score]);
-
-  return reducedMotion ? score : displayedScore;
-}
-
-interface HudItemProps {
-  label: string;
-  value: string;
-}
-
-function HudItem({ label, value }: HudItemProps): ReactElement {
-  return (
-    <span className="flex items-baseline gap-2">
-      <span className="text-ink-soft text-xs font-medium">{label}</span>
-      <span className="text-ink text-sm font-semibold tabular-nums">
-        {value}
-      </span>
-    </span>
-  );
-}
-
-function formatTime(elapsedMs: number): string {
-  return Math.floor(elapsedMs / 1_000)
-    .toString()
-    .padStart(3, "0");
 }

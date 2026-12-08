@@ -1,56 +1,61 @@
 import { z } from "zod";
 
-const sentryEnvSchema = z.looseObject({
-  VITE_SENTRY_DSN: z.union([z.string().url(), z.literal("")]).optional(),
-  VITE_SENTRY_TRACES_SAMPLE_RATE: z.union([z.string(), z.number()]).optional(),
-  MODE: z.string().optional(),
-});
+const endpointSchema = z
+  .string()
+  .trim()
+  .refine((endpoint) => {
+    if (endpoint.startsWith("/") && !endpoint.startsWith("//")) return true;
+    return /^https?:\/\//i.test(endpoint) && URL.canParse(endpoint);
+  });
+const rateSchema = z.coerce.number().min(0).max(1);
 
-const tracesRateSchema = z.coerce.number().min(0).max(1);
-
-let initPromise: Promise<typeof import("@sentry/react") | null> | null = null;
+let initialization:
+  Promise<typeof import("@yukino.js/sentry") | undefined> | undefined;
 
 export function initializeSentry(): Promise<
-  typeof import("@sentry/react") | null
+  typeof import("@yukino.js/sentry") | undefined
 > {
-  if (initPromise !== null) {
-    return initPromise;
-  }
-  initPromise = bootstrapSentry();
-  return initPromise;
+  return (initialization ??= bootstrapSentry());
 }
 
 export async function captureException(error: unknown): Promise<void> {
   const sentry = await initializeSentry();
-  if (sentry === null) {
-    return;
-  }
-  sentry.captureException(error);
+  sentry?.traceError(error);
 }
 
 async function bootstrapSentry(): Promise<
-  typeof import("@sentry/react") | null
+  typeof import("@yukino.js/sentry") | undefined
 > {
-  const envResult = sentryEnvSchema.safeParse(import.meta.env);
-  if (!envResult.success) {
-    console.warn("Sentry disabled: invalid environment", envResult.error);
-    return null;
+  const endpoint = import.meta.env["VITE_YUKINO_SENTRY_DSN"];
+  if (!endpoint) return undefined;
+
+  const dsn = endpointSchema.safeParse(endpoint);
+  if (!dsn.success) {
+    console.warn("Invalid VITE_YUKINO_SENTRY_DSN");
+    return undefined;
   }
-  const env = envResult.data;
-  const dsn = env.VITE_SENTRY_DSN;
-  if (dsn === undefined || dsn.length === 0) {
-    return null;
-  }
-  const tracesResult = tracesRateSchema.safeParse(
-    env.VITE_SENTRY_TRACES_SAMPLE_RATE ?? 0.1,
+
+  const sampleRate = rateSchema.safeParse(
+    import.meta.env["VITE_YUKINO_SENTRY_SAMPLE_RATE"] ?? 1,
   );
-  const tracesSampleRate = tracesResult.success ? tracesResult.data : 0.1;
-  const sentry = await import("@sentry/react");
-  sentry.init({
-    dsn,
-    environment: env.MODE,
-    release: __APP_VERSION__,
-    tracesSampleRate,
-  });
-  return sentry;
+  try {
+    const sentry = await import("@yukino.js/sentry");
+    sentry.init({
+      dsn: dsn.data,
+      projectId: "yukino-game",
+      tracesSampleRate: sampleRate.success ? sampleRate.data : 1,
+      beforeSend: (event) => ({
+        ...event,
+        payload: {
+          ...event.payload,
+          environment: import.meta.env.MODE,
+          release: __APP_VERSION__,
+        },
+      }),
+    });
+    return sentry;
+  } catch (error: unknown) {
+    console.warn("Unable to initialize Yukino Sentry", error);
+    return undefined;
+  }
 }

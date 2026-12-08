@@ -1,24 +1,25 @@
-import { render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { PlayerNameField } from "@/components/player-name-field";
+import { render } from "../render";
 
-describe("PlayerNameField", (): void => {
-  it("renders an accessible labelled input", (): void => {
-    render(<PlayerNameField />);
-    expect(screen.getByLabelText(/player name/i)).toBeInTheDocument();
-    expect(screen.getByText(/1-16 letters/i)).toBeInTheDocument();
-  });
+describe("PlayerNameField", () => {
+  it("exposes a label and hint and commits valid player names", async () => {
+    const onChange = vi.fn();
+    const { container } = render(
+      <PlayerNameField playerName="Stacker" onChange={onChange} />,
+    );
+    const input = container.querySelector("wa-input")!;
+    await input.updateComplete;
+    expect(input.label).toBe("Player name");
+    expect(input.hint).toMatch(/letters, numbers/i);
+    input.value = "Stacker X";
+    input.dispatchEvent(new Event("change"));
+    expect(onChange).toHaveBeenCalledWith("Stacker X");
 
-  it("updates the displayed value when the user types", async (): Promise<void> => {
-    const user = userEvent.setup();
-    render(<PlayerNameField />);
-    const input = screen.getByLabelText(/player name/i);
-    if (!(input instanceof HTMLInputElement)) {
-      throw new Error("expected input element");
-    }
-    await user.type(input, "X");
-    expect(input.value.endsWith("X")).toBe(true);
+    input.value = "!";
+    input.dispatchEvent(new Event("change"));
+    expect(input.value).toBe("Stacker");
+    expect(onChange).toHaveBeenCalledTimes(1);
   });
 });

@@ -6,3 +6,11 @@ export {
   playerNameAtom,
   rendererKindAtom,
 } from "./leaderboard";
+export {
+  applyTheme,
+  effectsAtom,
+  gameStore,
+  musicAtom,
+  themeAtom,
+} from "./preferences";
+export type { Theme } from "./preferences";

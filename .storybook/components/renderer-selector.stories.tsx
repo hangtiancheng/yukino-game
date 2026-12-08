@@ -1,21 +1,21 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import type { Meta, StoryObj } from "@storybook/web-components-vite";
 
 import { RendererSelector } from "@/components/renderer-selector";
 
 function handleRendererChange(): void {}
 
-const meta: Meta<typeof RendererSelector> = {
+const meta: Meta<Parameters<typeof RendererSelector>[0]> = {
   args: {
     onChange: handleRendererChange,
     selectedRenderer: "dom",
   },
-  component: RendererSelector,
+  render: (args) => <RendererSelector {...args} />,
   title: "Controls/RendererSelector",
 };
 
 export default meta;
 
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<Parameters<typeof RendererSelector>[0]>;
 
 export const DomSelected: Story = {};
 

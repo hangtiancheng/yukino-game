@@ -1,8 +1,4 @@
-export type {
-  GameRendererKind,
-  GameRendererProps,
-  PixiGameRendererProps,
-} from "./renderer";
+export type { GameRendererKind } from "./renderer";
 export type {
   ActivePiece,
   BoardGrid,

@@ -1,4 +1,5 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/dom";
+import { render } from "../render";
 import { describe, expect, it } from "vitest";
 
 import { LeaderboardPanel } from "@/components/leaderboard-panel";

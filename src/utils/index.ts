@@ -1,5 +1,5 @@
-export { getAudioEvent, getToneProfiles } from "./audio-events";
-export type { GameAudioEvent, ToneProfile } from "./audio-events";
+export { getAudioEvent } from "./audio-events";
+export type { GameAudioEvent } from "./audio-events";
 export {
   canPlaceCells,
   clearRows,

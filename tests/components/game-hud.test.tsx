@@ -1,103 +1,51 @@
-import { act, render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { screen } from "@testing-library/dom";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
+import type { AnimatedScore } from "@/components/animated-score";
 import { GameHud } from "@/components/game-hud";
-import type { GameStats } from "@/types";
+import { createInitialGameState } from "@/utils";
+import { render } from "../render";
 
-interface TweenTarget {
-  value: number;
+function hud(score: number) {
+  const stats = createInitialGameState().stats;
+  return (
+    <GameHud
+      difficulty="medium"
+      stats={{ ...stats, score, lines: 2, elapsedMs: 12_500 }}
+    />
+  );
 }
 
-interface TweenConfig {
-  onComplete: () => void;
-  onUpdate: () => void;
-  value: number;
-}
+afterEach(() => vi.useRealTimers());
 
-interface RecordedTween {
-  config: TweenConfig;
-  killed: boolean;
-  kill: () => void;
-  target: TweenTarget;
-}
-
-const gsapMock = vi.hoisted((): { records: RecordedTween[] } => ({
-  records: [],
-}));
-
-vi.mock("gsap", () => ({
-  gsap: {
-    set(): void {},
-    to(target: TweenTarget, config: TweenConfig): { kill: () => void } {
-      const tween: RecordedTween = {
-        config,
-        killed: false,
-        kill(): void {
-          tween.killed = true;
-        },
-        target,
-      };
-      gsapMock.records.push(tween);
-      return { kill: tween.kill };
-    },
-  },
-}));
-
-function makeStats(score: number): GameStats {
-  return {
-    score,
-    lines: 2,
-    level: 3,
-    piecesLocked: 4,
-    tetrises: 1,
-    hardDrops: 2,
-    holds: 1,
-    rotates: 3,
-    moves: 5,
-    elapsedMs: 1_000,
-  };
-}
-
-function getLatestTween(): RecordedTween {
-  const tween = gsapMock.records.at(-1);
-  if (tween === undefined) {
-    throw new Error("expected a tween");
-  }
-  return tween;
-}
-
-describe("GameHud", (): void => {
-  beforeEach((): void => {
-    gsapMock.records.length = 0;
+describe("GameHud", () => {
+  it("shows the score, lines, level, elapsed time, and difficulty", async () => {
+    render(hud(100));
+    expect(await screen.findByText("0000100")).toBeInTheDocument();
+    expect(screen.getByText("Lines")).toBeInTheDocument();
+    expect(screen.getByText("2")).toBeInTheDocument();
+    expect(screen.getByText("Level")).toBeInTheDocument();
+    expect(screen.getByText("00:12")).toBeInTheDocument();
+    expect(screen.getByText("Difficulty medium")).toBeInTheDocument();
   });
 
-  it("animates score changes through the score card", (): void => {
-    const { rerender } = render(
-      <GameHud difficulty="medium" stats={makeStats(100)} />,
-    );
-    expect(screen.getByText("0000100")).toBeInTheDocument();
-    rerender(<GameHud difficulty="medium" stats={makeStats(350)} />);
-    const tween = getLatestTween();
-    act((): void => {
-      tween.target.value = 350;
-      tween.config.onUpdate();
-      tween.config.onComplete();
+  it("counts up after scoring and snaps to zero on restart", async () => {
+    vi.useFakeTimers({
+      toFake: ["requestAnimationFrame", "cancelAnimationFrame", "performance"],
     });
-    expect(screen.getByText("0000350")).toBeInTheDocument();
-  });
-
-  it("snaps to the target score when a tween is interrupted", (): void => {
-    const { rerender } = render(
-      <GameHud difficulty="medium" stats={makeStats(100)} />,
-    );
-    const firstTween = getLatestTween();
-    act((): void => {
-      firstTween.target.value = 140;
-      firstTween.config.onUpdate();
-    });
-    expect(screen.getByText("0000140")).toBeInTheDocument();
-    rerender(<GameHud difficulty="medium" stats={makeStats(350)} />);
-    expect(firstTween.killed).toBe(true);
-    expect(getLatestTween().target.value).toBe(100);
+    const { container, rerender } = render(hud(100));
+    const score = container.querySelector<AnimatedScore>("yukino-score")!;
+    await score.updateComplete;
+    expect(score).toHaveTextContent("0000100");
+    rerender(hud(350));
+    await score.updateComplete;
+    await vi.advanceTimersByTimeAsync(100);
+    expect(Number(score.textContent)).toBeGreaterThan(100);
+    expect(Number(score.textContent)).toBeLessThan(350);
+    await vi.advanceTimersByTimeAsync(200);
+    expect(score).toHaveTextContent("0000350");
+    rerender(hud(0));
+    await score.updateComplete;
+    expect(score).toHaveTextContent("0000000");
   });
 });

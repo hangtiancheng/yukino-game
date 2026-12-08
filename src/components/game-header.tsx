@@ -1,55 +1,108 @@
-import type { ReactElement } from "react";
+import type { TemplateResult } from "@yukino.js/lit-jsx";
 
-import type { GameAudioControls } from "@/hooks";
+import { Button, GameMark, Icon } from "./ui";
 
 interface GameHeaderProps {
-  audio: GameAudioControls;
+  immersive: boolean;
+  effectsEnabled: boolean;
+  settingsOpen: boolean;
+  homeHref: string;
+  fullscreenHref: string;
+  onHome: (event: MouseEvent) => void;
+  onFullscreen: (event: MouseEvent) => void;
+  onToggleTheme: () => void;
+  onToggleSound: () => void;
+  onSettings: () => void;
 }
 
-interface HintProps {
-  keys: string;
-  label: string;
-}
-
-export function GameHeader({ audio }: GameHeaderProps): ReactElement {
+export function GameHeader(props: GameHeaderProps): TemplateResult {
   return (
-    <header className="border-line flex flex-wrap items-end justify-between gap-x-6 gap-y-4 border-b pb-5">
-      <div>
-        <h1 className="font-display text-ink text-4xl leading-none sm:text-5xl">
-          Yukino Game
-        </h1>
-        <p className="text-ink-soft mt-2 text-sm">
-          Original falling-block prototype. Stack, clear, and hold the line.
-        </p>
-      </div>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <div className="hidden items-center gap-3 sm:flex">
-          <Hint keys="←/→" label="move" />
-          <Hint keys="↑" label="rotate" />
-          <Hint keys="Space" label="drop" />
-          <Hint keys="C" label="hold" />
-          <Hint keys="P" label="pause" />
-          <Hint keys="R" label="restart" />
-        </div>
-        <button
-          className="border-line bg-card text-ink hover:border-clay hover:text-clay-deep rounded-md border px-3 py-1.5 text-xs font-semibold transition-colors"
-          onClick={audio.toggleEnabled}
-          type="button"
+    <header class="topbar">
+      <a
+        class="wordmark"
+        href={props.homeHref}
+        onClick={props.onHome}
+        aria-label="Yukino home"
+      >
+        <GameMark />
+        <span>Yukino</span>
+      </a>
+      <nav class="toolbar" aria-label="Game options">
+        <Button
+          className="tool theme-tool"
+          label="Toggle light or dark mode"
+          onClick={props.onToggleTheme}
         >
-          {audio.statusLabel}
-        </button>
-      </div>
+          <span class="theme-light">
+            <Icon name="moon" />
+          </span>
+          <span class="theme-dark">
+            <Icon name="sun" />
+          </span>
+        </Button>
+        <Button
+          className="tool sound-tool"
+          label={
+            props.effectsEnabled ? "Mute sound effects" : "Enable sound effects"
+          }
+          pressed={props.effectsEnabled}
+          onClick={props.onToggleSound}
+        >
+          <Icon name={props.effectsEnabled ? "volume" : "mute"} />
+        </Button>
+        <Button
+          className="tool settings-tool"
+          icon="settings"
+          label="Settings"
+          expanded={props.settingsOpen}
+          onClick={props.onSettings}
+        >
+          <span class="toolbar-text">Settings</span>
+        </Button>
+        <Button
+          className="tool fullscreen-tool"
+          icon={props.immersive ? "minimize" : "maximize"}
+          label={props.immersive ? "Exit fullscreen" : "Open fullscreen"}
+          href={props.immersive ? props.homeHref : props.fullscreenHref}
+          onClick={props.immersive ? props.onHome : props.onFullscreen}
+        >
+          <span class="toolbar-text">
+            {props.immersive ? "Exit fullscreen" : "Fullscreen"}
+          </span>
+        </Button>
+      </nav>
     </header>
   );
 }
 
-function Hint({ keys, label }: HintProps): ReactElement {
+const hints = [
+  ["←", "→", "Move"],
+  ["↑", "Rotate"],
+  ["↓", "S", "Soft drop"],
+  ["Space", "Hard drop"],
+  ["C", "Hold"],
+  ["P", "Pause"],
+  ["R", "Restart"],
+];
+
+export function KeyboardHints(): TemplateResult {
   return (
-    <span className="text-ink-soft flex items-center gap-1.5 text-xs">
-      <kbd className="border-line bg-card text-ink rounded-[5px] border px-1.5 py-0.5 text-[11px] font-semibold shadow-[0_1px_0_var(--color-line)]">
-        {keys}
-      </kbd>{" "}
-      {label}
-    </span>
+    <section class="keyboard-guide" aria-label="Keyboard controls">
+      <h2>
+        <Icon name="keyboard" /> Controls
+      </h2>
+      <div class="key-grid">
+        {hints.map((hint) => (
+          <span class="key-hint">
+            <span>
+              {hint.slice(0, -1).map((key) => (
+                <kbd>{key}</kbd>
+              ))}
+            </span>
+            <span>{hint.at(-1)}</span>
+          </span>
+        ))}
+      </div>
+    </section>
   );
 }

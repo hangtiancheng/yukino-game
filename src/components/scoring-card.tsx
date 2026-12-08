@@ -1,4 +1,4 @@
-import type { ReactElement } from "react";
+import type { TemplateResult } from "@yukino.js/lit-jsx";
 
 const scoringRows: readonly (readonly [string, string])[] = [
   ["Single", "100 × level"],
@@ -11,26 +11,17 @@ const scoringRows: readonly (readonly [string, string])[] = [
   ["Hard drop", "2 per cell"],
 ];
 
-export function ScoringCard(): ReactElement {
+export function ScoringCard(): TemplateResult {
   return (
-    <section className="border-line bg-card rounded-xl border p-5">
-      <h2 className="font-display text-ink text-lg">Scoring</h2>
-      <p className="text-ink-soft mt-1 text-xs">
-        Difficulty multiplies every line award. Level rises every 10 lines.
-      </p>
-      <table className="mt-3 w-full text-sm">
+    <section class="info-card">
+      <h2>Scoring</h2>
+      <p>Difficulty multiplies line awards. Level rises every 10 lines.</p>
+      <table class="scoring-table">
         <tbody>
-          {scoringRows.map(([name, value]): ReactElement => (
-            <tr className="border-line/70 border-b last:border-0" key={name}>
-              <th
-                className="text-ink py-1.5 pr-4 text-left font-medium"
-                scope="row"
-              >
-                {name}
-              </th>
-              <td className="text-ink-soft py-1.5 text-right tabular-nums">
-                {value}
-              </td>
+          {scoringRows.map(([name, value]) => (
+            <tr>
+              <th scope="row">{name}</th>
+              <td>{value}</td>
             </tr>
           ))}
         </tbody>

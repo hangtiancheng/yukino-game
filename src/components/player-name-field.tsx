@@ -1,33 +1,36 @@
-import { useAtom } from "jotai";
-import type { ChangeEvent, ReactElement } from "react";
+import "@awesome.me/webawesome/dist/components/input/input.js";
+import type { TemplateResult } from "@yukino.js/lit-jsx";
 
 import { playerNameSchema } from "@/schema";
-import { playerNameAtom } from "@/stores";
+import type { PlayerName } from "@/schema";
+import "./web-awesome";
 
-export function PlayerNameField(): ReactElement {
-  const [playerName, setPlayerName] = useAtom(playerNameAtom);
+interface PlayerNameFieldProps {
+  playerName: PlayerName;
+  onChange: (name: PlayerName) => void;
+}
 
-  function handleChange(event: ChangeEvent<HTMLInputElement>): void {
-    const result = playerNameSchema.safeParse(event.target.value);
-    if (result.success) {
-      setPlayerName(result.data);
-    }
-  }
+const hint = "1–16 letters, numbers, spaces, dashes, or underscores.";
 
+export function PlayerNameField({
+  playerName,
+  onChange,
+}: PlayerNameFieldProps): TemplateResult {
   return (
-    <label className="border-line bg-card block rounded-xl border p-4">
-      <span className="text-ink text-sm font-medium">Player name</span>
-      <input
-        aria-describedby="player-name-help"
-        className="border-line bg-paper text-ink focus:border-clay focus:ring-clay mt-2 w-full rounded-md border px-3 py-2 text-sm focus:ring-1 focus:outline-none"
-        maxLength={16}
-        onChange={handleChange}
-        type="text"
-        value={playerName}
-      />
-      <span className="text-ink-soft mt-2 block text-xs" id="player-name-help">
-        1-16 letters, numbers, spaces, dashes, or underscores.
-      </span>
-    </label>
+    <wa-input
+      label="Player name"
+      hint={hint}
+      maxlength={16}
+      value={playerName}
+      onChange={({ currentTarget }) => {
+        const parsed = playerNameSchema.safeParse(currentTarget.value);
+        if (parsed.success) {
+          currentTarget.value = parsed.data;
+          onChange(parsed.data);
+        } else {
+          currentTarget.value = playerName;
+        }
+      }}
+    />
   );
 }

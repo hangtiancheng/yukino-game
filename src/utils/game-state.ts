@@ -3,6 +3,7 @@ import {
   DAS_DELAY_MS,
   LOCK_DELAY_MS,
   MAX_FRAME_MS,
+  MIN_SOFT_DROP_DELAY_MS,
   SOFT_DROP_FACTOR,
 } from "@/constants";
 import type {
@@ -158,11 +159,13 @@ function updateGravity(
   if (state.active === null) {
     return state;
   }
-  const delayMs =
-    getGravityDelayMs(state.stats.level) /
-    (input.softDrop ? SOFT_DROP_FACTOR : 1);
+  const delayMs = getGravityDelayMs(state.stats.level);
+  const speed = input.softDrop
+    ? Math.max(1, Math.min(SOFT_DROP_FACTOR, delayMs / MIN_SOFT_DROP_DELAY_MS))
+    : 1;
 
-  let fallAccumulatorMs = state.fallAccumulatorMs + frameMs;
+  // Accumulate progress at the same gravity interval when the input changes.
+  let fallAccumulatorMs = state.fallAccumulatorMs + frameMs * speed;
   let current = state;
   while (fallAccumulatorMs >= delayMs) {
     const piece = current.active;

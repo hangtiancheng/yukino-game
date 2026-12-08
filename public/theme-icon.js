@@ -28,7 +28,10 @@
     if (raw === "dark" || raw === "light") return raw;
     try {
       const value = JSON.parse(raw);
-      const theme = value?.state?.theme ?? value?.theme;
+      const theme =
+        typeof value === "string"
+          ? value
+          : (value?.state?.theme ?? value?.theme);
       return theme === "dark" || theme === "light" ? theme : null;
     } catch {
       return null;
@@ -55,6 +58,7 @@
     for (const link of darkLinks) link.media = dark ? "all" : "not all";
   }
 
+  if (storageKey) root.dataset.theme = resolve();
   apply();
   new MutationObserver(apply).observe(root, {
     attributes: true,

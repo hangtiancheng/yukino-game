@@ -1,13 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { GameState } from "@/types";
-import {
-  createInitialGameState,
-  getAudioEvent,
-  getToneProfiles,
-  startGame,
-} from "@/utils";
-import type { GameAudioEvent } from "@/utils";
+import { createInitialGameState, getAudioEvent, startGame } from "@/utils";
 
 function makeRunning(): GameState {
   return startGame(createInitialGameState("medium", 5));
@@ -94,29 +88,21 @@ describe("getAudioEvent", (): void => {
     expect(getAudioEvent(base, current)).toBe("rotate");
   });
 
+  it("distinguishes resuming, restarting, and soft drops", () => {
+    const running = makeRunning();
+    expect(getAudioEvent({ ...running, phase: "paused" }, running)).toBe(
+      "resume",
+    );
+    expect(getAudioEvent(running, createInitialGameState())).toBe("restart");
+    expect(
+      getAudioEvent(running, {
+        ...running,
+        stats: { ...running.stats, score: 1 },
+      }),
+    ).toBe("soft-drop");
+  });
+
   it("returns null when nothing happened", (): void => {
     expect(getAudioEvent(makeRunning(), makeRunning())).toBeNull();
-  });
-});
-
-describe("getToneProfiles", (): void => {
-  const events: readonly GameAudioEvent[] = [
-    "clear",
-    "drop",
-    "hold",
-    "level",
-    "lock",
-    "loss",
-    "move",
-    "pause",
-    "rotate",
-    "start",
-    "tetris",
-  ];
-
-  it("provides profiles for every event", (): void => {
-    for (const event of events) {
-      expect(getToneProfiles(event).length).toBeGreaterThan(0);
-    }
   });
 });

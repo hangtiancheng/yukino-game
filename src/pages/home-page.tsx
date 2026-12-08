@@ -1,12 +1,7 @@
-import type { ReactElement } from "react";
+import type { TemplateResult } from "@yukino.js/lit-jsx";
 
-import { GameShell } from "@/components";
-import { GameLayout } from "@/routes";
+import { GameShell } from "@/components/game-shell";
 
-export function HomePage(): ReactElement {
-  return (
-    <GameLayout presentation="standard">
-      <GameShell />
-    </GameLayout>
-  );
+export function HomePage(): TemplateResult {
+  return <GameShell />;
 }

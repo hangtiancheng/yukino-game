@@ -1,17 +1,8 @@
 import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react";
-import tailwindcss from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
 
 import packageJson from "./package.json" with { type: "json" };
 import { resolve } from "path";
-
-const vendorChunkMap: ReadonlyArray<readonly [string, string]> = [
-  ["pixi.js", "pixi"],
-  ["howler", "howler"],
-  ["gsap", "gsap"],
-  ["@sentry", "sentry"],
-];
 
 const releaseId = `${packageJson.name}@${packageJson.version}`;
 
@@ -19,29 +10,10 @@ export default defineConfig(({ command, isPreview }) => {
   const base = command === "build" || isPreview ? "/yukino-game/" : "/";
   return {
     base,
-    build: {
-      rollupOptions: {
-        output: {
-          manualChunks(id: string): string | undefined {
-            if (!id.includes("node_modules")) {
-              return undefined;
-            }
-            for (const [match, chunk] of vendorChunkMap) {
-              if (id.includes(`/node_modules/${match}`)) {
-                return chunk;
-              }
-            }
-            return undefined;
-          },
-        },
-      },
-    },
     define: {
       __APP_VERSION__: JSON.stringify(releaseId),
     },
     plugins: [
-      react(),
-      tailwindcss(),
       VitePWA({
         registerType: "autoUpdate",
         includeAssets: [
@@ -55,12 +27,10 @@ export default defineConfig(({ command, isPreview }) => {
         manifest: {
           name: "Yukino Game",
           short_name: "Yukino Game",
-          description:
-            "An original falling-block prototype with DOM and Pixi renderers.",
-          theme_color: "#faf9f5",
-          background_color: "#faf9f5",
+          description: "A falling-block game with keyboard and touch controls.",
+          theme_color: "#fff4eb",
+          background_color: "#fff4eb",
           display: "standalone",
-          orientation: "landscape",
           scope: base,
           start_url: base,
           icons: [

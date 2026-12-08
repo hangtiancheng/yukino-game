@@ -1,7 +1,7 @@
-import type { ReactElement } from "react";
+import type { TemplateResult } from "@yukino.js/lit-jsx";
 
-import { ImmersiveGame } from "@/components";
+import { GameShell } from "@/components/game-shell";
 
-export function FullscreenPage(): ReactElement {
-  return <ImmersiveGame />;
+export function FullscreenPage(): TemplateResult {
+  return <GameShell immersive />;
 }

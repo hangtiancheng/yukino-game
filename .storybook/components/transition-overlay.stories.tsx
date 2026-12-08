@@ -1,40 +1,29 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
-import type { ReactElement } from "react";
+import type { Meta, StoryObj } from "@storybook/web-components-vite";
 
 import { TransitionOverlay } from "@/components/transition-overlay";
 
-function handleRestart(): void {}
-
-function handleResume(): void {}
-
-const meta: Meta<typeof TransitionOverlay> = {
+const meta: Meta<Parameters<typeof TransitionOverlay>[0]> = {
   args: {
     message: "Press any control to start stacking.",
-    onRestart: handleRestart,
-    onResume: handleResume,
+    onStart: () => undefined,
+    onResume: () => undefined,
     phase: "ready",
   },
-  component: TransitionOverlay,
-  decorators: [
-    (Story): ReactElement => (
-      <div className="border-line relative h-135 w-240 max-w-full overflow-hidden rounded-[20px] border bg-linear-to-b from-[#fdfbf6] to-[#f2efe6]">
-        <Story />
-      </div>
-    ),
-  ],
+  render: (args) => (
+    <div class="game-stage" style={{ maxWidth: "560px" }}>
+      <TransitionOverlay {...args} />
+    </div>
+  ),
   title: "Game/TransitionOverlay",
 };
 
 export default meta;
-
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<Parameters<typeof TransitionOverlay>[0]>;
 
 export const Ready: Story = {};
-
 export const Paused: Story = {
   args: { message: "Paused. Press P to resume.", phase: "paused" },
 };
-
 export const Lost: Story = {
   args: { message: "Top out. Press R to restart.", phase: "lost" },
 };

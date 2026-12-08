@@ -1,4 +1,4 @@
-export const VIEWPORT_WIDTH: number = 960;
+export const VIEWPORT_WIDTH: number = 560;
 export const VIEWPORT_HEIGHT: number = 540;
 export const MAX_FRAME_MS: number = 32;
 export const FIXED_STEP_MS: number = 1_000 / 60;
@@ -23,30 +23,31 @@ export interface StagePoint {
   y: number;
 }
 
-export const HOLD_CELL_SIZE: number = 24;
-export const NEXT_CELL_SIZE: number = 18;
+export const HOLD_CELL_SIZE: number = 21;
+export const NEXT_CELL_SIZE: number = 17;
 export const PREVIEW_PADDING: number = 8;
 export const PREVIEW_BOX_COLUMNS: number = 4;
 export const PREVIEW_BOX_ROWS: number = 2;
 export const HOLD_BOX: StageBox = {
-  x: 124,
-  y: 110,
+  x: 28,
+  y: 92,
   width: PREVIEW_BOX_COLUMNS * HOLD_CELL_SIZE + PREVIEW_PADDING * 2,
   height: PREVIEW_BOX_ROWS * HOLD_CELL_SIZE + PREVIEW_PADDING * 2,
 };
-export const HOLD_LABEL_POSITION: StagePoint = { x: 124, y: 84 };
+export const HOLD_LABEL_POSITION: StagePoint = { x: 28, y: 64 };
 export const NEXT_BOX: StageBox = {
-  x: 736,
-  y: 110,
+  x: 430,
+  y: 92,
   width: PREVIEW_BOX_COLUMNS * NEXT_CELL_SIZE + PREVIEW_PADDING * 2,
   height: PREVIEW_BOX_ROWS * NEXT_CELL_SIZE + PREVIEW_PADDING * 2,
 };
 export const NEXT_BOX_STEP: number = 78;
-export const NEXT_LABEL_POSITION: StagePoint = { x: 736, y: 84 };
+export const NEXT_LABEL_POSITION: StagePoint = { x: 430, y: 64 };
 
 export const DAS_DELAY_MS: number = 150;
 export const ARR_REPEAT_MS: number = 30;
 export const SOFT_DROP_FACTOR: number = 20;
+export const MIN_SOFT_DROP_DELAY_MS: number = 40;
 
 export const LOCK_DELAY_MS: number = 500;
 export const MAX_LOCK_RESETS: number = 15;

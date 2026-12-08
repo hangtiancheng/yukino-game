@@ -2,7 +2,7 @@ import {
   atomWithStorage,
   createJSONStorage,
   unstable_withStorageValidator,
-} from "jotai/utils";
+} from "jotai/vanilla/utils";
 
 import {
   difficultySchema,

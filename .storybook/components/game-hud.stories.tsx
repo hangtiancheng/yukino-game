@@ -1,8 +1,8 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import type { Meta, StoryObj } from "@storybook/web-components-vite";
 
 import { GameHud } from "@/components/game-hud";
 
-const meta: Meta<typeof GameHud> = {
+const meta: Meta<Parameters<typeof GameHud>[0]> = {
   args: {
     difficulty: "medium",
     stats: {
@@ -18,13 +18,13 @@ const meta: Meta<typeof GameHud> = {
       elapsedMs: 42_000,
     },
   },
-  component: GameHud,
+  render: (args) => <GameHud {...args} />,
   title: "Game/GameHud",
 };
 
 export default meta;
 
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<Parameters<typeof GameHud>[0]>;
 
 export const EarlyRun: Story = {};
 
