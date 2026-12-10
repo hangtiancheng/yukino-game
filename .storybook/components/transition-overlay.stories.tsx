@@ -10,7 +10,7 @@ const meta: Meta<Parameters<typeof TransitionOverlay>[0]> = {
     phase: "ready",
   },
   render: (args) => (
-    <div class="game-stage" style={{ maxWidth: "560px" }}>
+    <div class="game-stage max-w-140">
       <TransitionOverlay {...args} />
     </div>
   ),

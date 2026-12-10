@@ -1,3 +1,4 @@
+import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 
@@ -26,6 +27,7 @@ export default defineConfig(async ({ command, isPreview, mode }) => {
     },
     plugins: [
       sentry,
+      tailwindcss(),
       VitePWA({
         registerType: "autoUpdate",
         includeAssets: [

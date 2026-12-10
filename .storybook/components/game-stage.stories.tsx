@@ -5,7 +5,7 @@ import { GameStage } from "@/components/game-stage";
 const meta: Meta = {
   title: "Game/GameStage",
   render: () => (
-    <div class="cabinet" style={{ maxWidth: "560px" }}>
+    <div class="cabinet max-w-140">
       <GameStage />
     </div>
   ),
