@@ -80,31 +80,26 @@ export class GameShell extends LitElement {
           onToggleTheme={this.toggleTheme}
         />
         <main class="main-content">
+          <div class={this.immersive ? "sr-only" : "intro"}>
+            <h1>Yukino Game</h1>
+            {!this.immersive ? (
+              <p>Stack falling blocks, clear rows, and beat your best score.</p>
+            ) : null}
+          </div>
           <div class="play-layout">
             <div class="console">
-              {this.immersive ? (
-                <h1 class="sr-only">Yukino Game</h1>
-              ) : (
-                <div class="intro">
-                  <h1>
-                    <span>Yukino</span> <span>Game</span>
-                  </h1>
-                  <p>
-                    Stack the falling blocks, clear rows, and beat your best
-                    score.
-                  </p>
-                </div>
-              )}
               {hud}
               {!this.immersive ? <KeyboardHints /> : null}
             </div>
-            <div class="cabinet">
+            <div
+              class="cabinet"
+              data-window-active={String(this.session.windowActive)}
+            >
               <div class="cabinet-bar">
                 <div class="cabinet-status">
                   <span
-                    class={
-                      phase === "running" ? "status-light live" : "status-light"
-                    }
+                    class="status-light"
+                    data-phase={phase}
                     aria-hidden="true"
                   />
                   <span>

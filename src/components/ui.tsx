@@ -8,6 +8,7 @@ import moonIcon from "lucide-static/icons/moon.svg?url";
 import playIcon from "lucide-static/icons/play.svg?url";
 import pauseIcon from "lucide-static/icons/pause.svg?url";
 import resetIcon from "lucide-static/icons/rotate-ccw.svg?url";
+import scoringIcon from "lucide-static/icons/calculator.svg?url";
 import settingsIcon from "lucide-static/icons/settings-2.svg?url";
 import sunIcon from "lucide-static/icons/sun.svg?url";
 import trophyIcon from "lucide-static/icons/trophy.svg?url";
@@ -24,6 +25,7 @@ const icons = {
   pause: pauseIcon,
   play: playIcon,
   reset: resetIcon,
+  scoring: scoringIcon,
   settings: settingsIcon,
   sun: sunIcon,
   trophy: trophyIcon,

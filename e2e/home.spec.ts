@@ -63,6 +63,54 @@ test.describe("home route", () => {
     await expect(page.getByRole("heading", { name: "Paused" })).toBeHidden();
   });
 
+  test("pauses and freezes a run when the window loses focus", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.clock.install();
+    await page.goto("./");
+    const cabinet = page.locator(".cabinet");
+    const stage = page.getByRole("application");
+    const paused = page.getByRole("heading", { name: "Paused" });
+    const time = page
+      .locator(".hud-item")
+      .filter({ hasText: "Time" })
+      .locator("strong");
+    await expect(cabinet).toHaveAttribute("data-window-active", "true");
+    await expect(stage).toBeFocused();
+    const focusedBorder = await cabinet.evaluate(
+      (element) => getComputedStyle(element).borderTopColor,
+    );
+    await page.keyboard.press("Space");
+    await expect(page.locator("yukino-score")).not.toHaveText("0000000");
+    await page.keyboard.down("ArrowDown");
+    await page.evaluate(() => window.dispatchEvent(new Event("blur")));
+    await expect(cabinet).toHaveAttribute("data-window-active", "false");
+    await expect(cabinet).not.toHaveCSS("border-top-color", focusedBorder);
+    await expect(paused).toBeVisible();
+    const elapsed = await time.innerText();
+    const cells = () =>
+      stage
+        .locator(".board-cell")
+        .evaluateAll((nodes) =>
+          nodes.map((node) => node.getAttribute("style")),
+        );
+    const frozenCells = await cells();
+
+    await page.clock.runFor(1500);
+    await expect(time).toHaveText(elapsed);
+    expect(await cells()).toEqual(frozenCells);
+    await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+    await expect(cabinet).toHaveAttribute("data-window-active", "true");
+    await expect(cabinet).toHaveCSS("border-top-color", focusedBorder);
+    await expect(paused).toBeVisible();
+    await page.keyboard.up("ArrowDown");
+    await page.getByRole("button", { name: "Resume", exact: true }).click();
+    await expect(paused).toBeHidden();
+    await page.clock.runFor(1500);
+    await expect(time).not.toHaveText(elapsed);
+  });
+
   test("follows the system theme and persists explicit appearance and audio settings", async ({
     page,
   }) => {

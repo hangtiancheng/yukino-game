@@ -15,7 +15,9 @@ export function LeaderboardPanel({
         <Icon name="trophy" /> Top scores
       </h2>
       {entries.length === 0 ? (
-        <p>No runs recorded yet. Finish a run to set your first score.</p>
+        <p class="leaderboard-empty">
+          No runs recorded yet. Finish a run to set your first score.
+        </p>
       ) : (
         <ol>
           {repeat(

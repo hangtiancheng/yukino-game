@@ -5,7 +5,7 @@ import { VIEWPORT_HEIGHT, VIEWPORT_WIDTH } from "@/constants";
 import type { GameSession } from "@/game/game-session";
 import { captureException } from "@/services";
 import type { GameRendererKind, GameState } from "@/types";
-import { createInitialGameState } from "@/utils";
+import { IDLE_MESSAGE, createInitialGameState } from "@/utils";
 import { DomGameRenderer } from "./renderers/dom-game-renderer";
 import type { PixiRenderer } from "./renderers/pixi-game-renderer";
 import { TransitionOverlay } from "./transition-overlay";
@@ -90,8 +90,8 @@ export class GameStage extends LitElement {
 
   protected override render(): TemplateResult {
     const sceneStyle = {
-      width: `${VIEWPORT_WIDTH}px`,
-      height: `${VIEWPORT_HEIGHT}px`,
+      "--scene-width": `${VIEWPORT_WIDTH}px`,
+      "--scene-height": `${VIEWPORT_HEIGHT}px`,
     };
     return (
       <div
@@ -124,7 +124,9 @@ export class GameStage extends LitElement {
         ) : null}
         {this.snapshot.phase === "running" ? (
           <p class="running-message" role="status">
-            {this.snapshot.message}
+            {this.snapshot.message === IDLE_MESSAGE
+              ? ""
+              : this.snapshot.message}
           </p>
         ) : (
           <TransitionOverlay
@@ -139,6 +141,7 @@ export class GameStage extends LitElement {
   }
 
   private readonly handleKeyDown = (event: KeyboardEvent): void => {
+    if (!this.session?.windowActive) return;
     if (
       event
         .composedPath()
@@ -149,7 +152,7 @@ export class GameStage extends LitElement {
       (event.code === "Space" || event.code === "Enter")
     )
       return;
-    if (this.session?.controls.keyDown(event)) {
+    if (this.session.controls.keyDown(event)) {
       this.session.audio.unlock();
       if (this.snapshot.phase === "ready") this.session.advance();
     }

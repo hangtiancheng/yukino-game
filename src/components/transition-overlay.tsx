@@ -1,7 +1,7 @@
 import type { TemplateResult } from "@yukino.js/lit-jsx";
 
 import type { GamePhase } from "@/types";
-import { Button } from "./ui";
+import { Button, GameMark, Icon } from "./ui";
 
 type TransitionPhase = Exclude<GamePhase, "running">;
 
@@ -15,7 +15,7 @@ interface TransitionOverlayProps {
 const titles = {
   ready: "Ready to stack?",
   paused: "Paused",
-  lost: "Game Over",
+  lost: "Game over",
 };
 const actions = { ready: "Start game", paused: "Resume", lost: "Play again" };
 
@@ -26,8 +26,19 @@ export function TransitionOverlay({
   onResume,
 }: TransitionOverlayProps): TemplateResult {
   return (
-    <section class="transition-overlay" aria-label={titles[phase]}>
+    <section
+      class="transition-overlay"
+      data-phase={phase}
+      aria-label={titles[phase]}
+    >
       <div class="transition-card">
+        {phase === "ready" ? (
+          <GameMark />
+        ) : (
+          <span class="transition-symbol">
+            <Icon name={phase === "paused" ? "pause" : "reset"} />
+          </span>
+        )}
         <h2>{titles[phase]}</h2>
         <p role="status">
           {phase === "ready" ? "Clear full rows to score." : message}

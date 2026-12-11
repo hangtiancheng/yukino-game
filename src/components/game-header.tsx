@@ -78,7 +78,7 @@ export function GameHeader(props: GameHeaderProps): TemplateResult {
 const hints = [
   ["←", "→", "Move"],
   ["↑", "Rotate"],
-  ["↓", "S", "Soft drop"],
+  ["↓", "Soft drop"],
   ["Space", "Hard drop"],
   ["C", "Hold"],
   ["P", "Pause"],
@@ -94,12 +94,12 @@ export function KeyboardHints(): TemplateResult {
       <div class="key-grid">
         {hints.map((hint) => (
           <span class="key-hint">
+            <span>{hint.at(-1)}</span>
             <span>
               {hint.slice(0, -1).map((key) => (
                 <kbd>{key}</kbd>
               ))}
             </span>
-            <span>{hint.at(-1)}</span>
           </span>
         ))}
       </div>

@@ -23,6 +23,7 @@ import type { GameState } from "@/types";
 import {
   createInitialGameState,
   getAudioEvent,
+  pauseGame,
   safelyUpdateGameState,
   startGame,
   updateGameState,
@@ -38,11 +39,16 @@ export class GameSession implements ReactiveController {
   private frame = 0;
   private previousTime: number | undefined;
   private accumulatedMs = 0;
+  private activeWindow = false;
   private readonly host: ReactiveControllerHost;
 
   constructor(host: ReactiveControllerHost) {
     this.host = host;
     host.addController(this);
+  }
+
+  get windowActive(): boolean {
+    return this.activeWindow;
   }
 
   hostConnected(): void {
@@ -67,8 +73,10 @@ export class GameSession implements ReactiveController {
     this.updateAudio();
     const difficulty = gameStore.get(difficultyAtom);
     if (this.state.difficulty !== difficulty) this.reset(difficulty);
+    this.handleVisibilityChange();
     window.addEventListener("keyup", this.controls.keyUp);
     window.addEventListener("blur", this.handleWindowBlur);
+    window.addEventListener("focus", this.handleWindowFocus);
     document.addEventListener("visibilitychange", this.handleVisibilityChange);
     this.frame = requestAnimationFrame(this.tick);
   }
@@ -83,6 +91,7 @@ export class GameSession implements ReactiveController {
     this.cleanups = [];
     window.removeEventListener("keyup", this.controls.keyUp);
     window.removeEventListener("blur", this.handleWindowBlur);
+    window.removeEventListener("focus", this.handleWindowFocus);
     document.removeEventListener(
       "visibilitychange",
       this.handleVisibilityChange,
@@ -97,6 +106,7 @@ export class GameSession implements ReactiveController {
   }
 
   readonly start = (): void => {
+    if (!this.windowActive) return;
     this.audio.unlock();
     if (this.state.phase === "lost") this.restart();
     if (this.state.phase === "ready") this.publish(startGame(this.state));
@@ -107,6 +117,7 @@ export class GameSession implements ReactiveController {
   };
 
   readonly advance = (): void => {
+    if (!this.windowActive) return;
     const previous = this.state;
     const input = this.controls.takeInput();
     this.publish(
@@ -156,6 +167,7 @@ export class GameSession implements ReactiveController {
 
   private readonly tick = (time: number): void => {
     this.frame = requestAnimationFrame(this.tick);
+    if (!this.windowActive) return;
     this.accumulatedMs += Math.min(
       time - (this.previousTime ?? time),
       MAX_FRAME_MS,
@@ -175,11 +187,30 @@ export class GameSession implements ReactiveController {
   }
 
   private readonly handleWindowBlur = (): void => {
-    this.controls.reset();
+    this.setWindowActive(false);
+  };
+
+  private readonly handleWindowFocus = (): void => {
+    this.setWindowActive(!document.hidden);
   };
 
   private readonly handleVisibilityChange = (): void => {
-    if (document.hidden) this.controls.reset();
-    this.audio.setVisible(!document.hidden);
+    this.setWindowActive(!document.hidden && document.hasFocus());
   };
+
+  private setWindowActive(active: boolean): void {
+    this.audio.setVisible(active);
+    if (this.activeWindow === active) return;
+
+    this.activeWindow = active;
+    this.controls.reset();
+    this.previousTime = undefined;
+    this.accumulatedMs = 0;
+    if (!active && this.state.phase === "running") {
+      this.publish(
+        pauseGame(this.state, "Window lost focus. Resume when ready."),
+      );
+    }
+    this.host.requestUpdate();
+  }
 }

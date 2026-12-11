@@ -1,5 +1,7 @@
 import type { TemplateResult } from "@yukino.js/lit-jsx";
 
+import { Icon } from "./ui";
+
 const scoringRows: readonly (readonly [string, string])[] = [
   ["Single", "100 × level"],
   ["Double", "300 × level"],
@@ -14,7 +16,9 @@ const scoringRows: readonly (readonly [string, string])[] = [
 export function ScoringCard(): TemplateResult {
   return (
     <section class="info-card">
-      <h2>Scoring</h2>
+      <h2>
+        <Icon name="scoring" /> Scoring
+      </h2>
       <p>Difficulty multiplies line awards. Level rises every 10 lines.</p>
       <table class="scoring-table">
         <tbody>

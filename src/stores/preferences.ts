@@ -45,7 +45,7 @@ export function applyTheme(): () => void {
     document.documentElement.dataset["theme"] = dark ? "dark" : "light";
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute("content", dark ? "#201612" : "#fff4eb");
+      ?.setAttribute("content", dark ? "#111827" : "#edf0f7");
   }
 
   const unsubscribe = gameStore.sub(themeAtom, update);

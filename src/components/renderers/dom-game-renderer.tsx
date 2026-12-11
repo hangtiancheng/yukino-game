@@ -26,18 +26,18 @@ const px = (value: number): string => `${value}px`;
 const gridStyle = {
   "--grid-color": cssColor(gameTheme.gridLine),
   "--cell-size": px(CELL_SIZE),
-  height: px(BOARD_HEIGHT),
-  left: px(BOARD_ORIGIN_X),
-  top: px(BOARD_ORIGIN_Y),
-  width: px(BOARD_WIDTH),
+  "--height": px(BOARD_HEIGHT),
+  "--width": px(BOARD_WIDTH),
+  "--x": px(BOARD_ORIGIN_X),
+  "--y": px(BOARD_ORIGIN_Y),
 };
 const backingStyle = {
-  backgroundColor: cssColor(gameTheme.boardBackground),
-  borderColor: cssColor(gameTheme.boardStroke),
-  height: px(BOARD_HEIGHT + 20),
-  left: px(BOARD_ORIGIN_X - 10),
-  top: px(BOARD_ORIGIN_Y - 10),
-  width: px(BOARD_WIDTH + 20),
+  "--panel-color": cssColor(gameTheme.boardBackground),
+  "--panel-stroke": cssColor(gameTheme.boardStroke),
+  "--height": px(BOARD_HEIGHT + 20),
+  "--width": px(BOARD_WIDTH + 20),
+  "--x": px(BOARD_ORIGIN_X - 10),
+  "--y": px(BOARD_ORIGIN_Y - 10),
 };
 
 export function DomGameRenderer({
@@ -83,11 +83,11 @@ function BoardCell({ cell }: { cell: RenderCell }) {
         "--cell-color": color,
         "--ghost-opacity": `${gameTheme.ghostAlpha * 100}%`,
         "--cell-stroke": cssColor(gameTheme.cellStroke),
-        height: size,
-        left: px(cell.x + inset),
-        opacity: cell.dimmed ? "0.45" : "1",
-        top: px(cell.y + inset),
-        width: size,
+        "--cell-opacity": cell.dimmed ? "0.45" : "1",
+        "--height": size,
+        "--width": size,
+        "--x": px(cell.x + inset),
+        "--y": px(cell.y + inset),
       }}
     />
   );
@@ -109,9 +109,9 @@ function PanelGroup({
       <span
         class="preview-label"
         style={{
-          left: px(position.x),
-          top: px(position.y),
-          color: cssColor(gameTheme.labelText),
+          "--preview-color": cssColor(gameTheme.labelText),
+          "--x": px(position.x),
+          "--y": px(position.y),
         }}
       >
         {label}
@@ -120,12 +120,12 @@ function PanelGroup({
         <div
           class="preview-box"
           style={{
-            backgroundColor: cssColor(gameTheme.cardBackground),
-            borderColor: cssColor(gameTheme.panelStroke),
-            height: px(box.height),
-            left: px(box.x),
-            top: px(box.y + index * NEXT_BOX_STEP),
-            width: px(box.width),
+            "--panel-color": cssColor(gameTheme.cardBackground),
+            "--panel-stroke": cssColor(gameTheme.panelStroke),
+            "--height": px(box.height),
+            "--width": px(box.width),
+            "--x": px(box.x),
+            "--y": px(box.y + index * NEXT_BOX_STEP),
           }}
         />
       ))}

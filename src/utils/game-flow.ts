@@ -37,16 +37,19 @@ export function startGame(state: GameState): GameState {
   return {
     ...state,
     phase: "running",
-    message: "Stack the falling tetrominoes. Clear full rows to score.",
+    message: "Stack blocks and clear rows.",
     messageTimerMs: MESSAGE_HOLD_MS,
   };
 }
 
-export function pauseGame(state: GameState): GameState {
+export function pauseGame(
+  state: GameState,
+  message = "Press P or select Resume to continue.",
+): GameState {
   return {
     ...state,
     phase: "paused",
-    message: "Paused. Press P to resume.",
+    message,
     messageTimerMs: 0,
   };
 }

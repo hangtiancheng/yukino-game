@@ -42,3 +42,33 @@ test("preserves the active run when switching to fullscreen and back", async ({
   await expect(page).toHaveURL(/\/$/);
   await expect(score).not.toHaveText("0000000");
 });
+
+test("keeps a fullscreen run paused after the tab becomes visible again", async ({
+  page,
+}) => {
+  await page.goto("./fullscreen");
+  await page.getByRole("button", { name: "Start game" }).click();
+  await expect(page.getByText("In play", { exact: true })).toBeVisible();
+
+  await page.evaluate(() => {
+    Object.defineProperty(document, "hidden", {
+      configurable: true,
+      value: true,
+    });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  const paused = page.getByRole("heading", { name: "Paused" });
+  await expect(paused).toBeVisible();
+
+  await page.evaluate(() => {
+    Reflect.deleteProperty(document, "hidden");
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await expect(page.locator(".cabinet")).toHaveAttribute(
+    "data-window-active",
+    "true",
+  );
+  await expect(paused).toBeVisible();
+  await page.keyboard.press("KeyP");
+  await expect(paused).toBeHidden();
+});
