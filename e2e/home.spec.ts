@@ -1,7 +1,9 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("home route", () => {
-  test("renders the Yukino Game hero and keyboard hints", async ({ page }) => {
+  test("renders the Yukino Game heading and keyboard hints", async ({
+    page,
+  }) => {
     await page.goto("./");
     await expect(
       page.getByRole("heading", { level: 1, name: /yukino game/i }),
@@ -19,10 +21,9 @@ test.describe("home route", () => {
       page.getByRole("heading", { name: "Top scores" }),
     ).toBeVisible();
     const settings = page.getByRole("button", { name: "Settings" });
-    const trigger = page.locator("wa-button.settings-tool");
     await settings.click();
     await expect(page.getByRole("dialog", { name: "Settings" })).toBeVisible();
-    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    await expect(settings).toHaveAttribute("aria-expanded", "true");
     const name = page.getByRole("textbox", { name: "Player name" });
     await expect(name).toHaveValue("Stacker");
     await name.fill("Yukino Pilot");
@@ -32,7 +33,8 @@ test.describe("home route", () => {
     await expect(name).toHaveValue("Yukino Pilot");
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog", { name: "Settings" })).toBeHidden();
-    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await expect(settings).toHaveAttribute("aria-expanded", "false");
+    await expect(settings).toBeFocused();
     await settings.click();
     await expect(name).toBeVisible();
     const dialog = page.getByRole("dialog", { name: "Settings" });
@@ -47,6 +49,18 @@ test.describe("home route", () => {
     await hell.click();
     await expect(hell).toBeChecked();
     await expect(page.locator(".difficulty-badge")).toHaveText("Hell");
+  });
+
+  test("Space activates the start button without dropping a piece", async ({
+    page,
+  }) => {
+    await page.goto("./");
+    const start = page.getByRole("button", { name: "Start game" });
+    await start.press("Space");
+    await expect(page.getByRole("application")).toBeFocused();
+    await expect(page.getByText("In play", { exact: true })).toBeVisible();
+    await expect(page.locator("yukino-score")).toHaveText("0000000");
+    await expect(page.locator(".ghost-cell")).toHaveCount(4);
   });
 
   test("hard dropping raises the score and pause can be resumed", async ({

@@ -15,21 +15,28 @@ const scoringRows: readonly (readonly [string, string])[] = [
 
 export function ScoringCard(): TemplateResult {
   return (
-    <section class="info-card">
-      <h2>
-        <Icon name="scoring" /> Scoring
-      </h2>
-      <p>Difficulty multiplies line awards. Level rises every 10 lines.</p>
-      <table class="scoring-table">
-        <tbody>
-          {scoringRows.map(([name, value]) => (
-            <tr>
-              <th scope="row">{name}</th>
-              <td>{value}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </section>
+    <details class="info-card scoring collapse-arrow collapse">
+      <summary class="collapse-title">
+        <h2>
+          <Icon name="scoring" /> Scoring
+        </h2>
+        <p>
+          Each level takes 10 lines. Higher difficulties award more points per
+          clear.
+        </p>
+      </summary>
+      <div class="collapse-content">
+        <table class="scoring-table table table-sm">
+          <tbody>
+            {scoringRows.map(([name, value]) => (
+              <tr>
+                <th scope="row">{name}</th>
+                <td>{value}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </details>
   );
 }

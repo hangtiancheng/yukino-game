@@ -1,6 +1,3 @@
-import "@awesome.me/webawesome/dist/components/dialog/dialog.js";
-import "@awesome.me/webawesome/dist/components/switch/switch.js";
-import type {} from "@awesome.me/webawesome/dist/events/after-hide.js";
 import type { TemplateResult } from "@yukino.js/lit-jsx";
 
 import {
@@ -16,7 +13,7 @@ import { ChoiceGroup } from "./choice-group";
 import { DifficultySelector } from "./difficulty-selector";
 import { PlayerNameField } from "./player-name-field";
 import { RendererSelector } from "./renderer-selector";
-import "./web-awesome";
+import { Icon } from "./ui";
 
 const themes = [
   { value: "system", label: "System" },
@@ -25,62 +22,73 @@ const themes = [
 ] as const;
 
 export function GameSettings({
-  open,
   onClose,
 }: {
-  open: boolean;
   onClose: () => void;
 }): TemplateResult {
   return (
-    <wa-dialog
-      className="settings-dialog"
-      label="Settings"
-      open={open}
-      onWa-after-hide={onClose}
-    >
-      <div class="settings-content">
-        <DifficultySelector
-          difficulty={gameStore.get(difficultyAtom)}
-          onChange={(value) => gameStore.set(difficultyAtom, value)}
-        />
-        <div class="settings-choices">
-          <RendererSelector
-            selectedRenderer={gameStore.get(rendererKindAtom)}
-            onChange={(value) => gameStore.set(rendererKindAtom, value)}
+    <dialog class="modal" aria-labelledby="settings-title" onClose={onClose}>
+      <div class="modal-box">
+        <form method="dialog" class="flex items-center justify-between">
+          <h2 id="settings-title" class="text-xl font-semibold tracking-tight">
+            Settings
+          </h2>
+          <button
+            class="btn btn-square btn-ghost"
+            type="submit"
+            aria-label="Close"
+          >
+            <Icon name="close" />
+          </button>
+        </form>
+        <div class="settings-content">
+          <DifficultySelector
+            difficulty={gameStore.get(difficultyAtom)}
+            onChange={(value) => gameStore.set(difficultyAtom, value)}
           />
-          <ChoiceGroup
-            label="Appearance"
-            value={gameStore.get(themeAtom)}
-            choices={themes}
-            onChange={(theme) => gameStore.set(themeAtom, theme)}
-          />
-        </div>
-        <PlayerNameField
-          playerName={gameStore.get(playerNameAtom)}
-          onChange={(name) => gameStore.set(playerNameAtom, name)}
-        />
-        <fieldset class="settings-group settings-audio">
-          <legend>Audio</legend>
-          <div class="settings-audio-options">
-            <wa-switch
-              checked={gameStore.get(effectsAtom)}
-              onChange={({ currentTarget }) =>
-                gameStore.set(effectsAtom, currentTarget.checked)
-              }
-            >
-              Sound effects
-            </wa-switch>
-            <wa-switch
-              checked={gameStore.get(musicAtom)}
-              onChange={({ currentTarget }) =>
-                gameStore.set(musicAtom, currentTarget.checked)
-              }
-            >
-              Music
-            </wa-switch>
+          <div class="settings-choices">
+            <RendererSelector
+              selectedRenderer={gameStore.get(rendererKindAtom)}
+              onChange={(value) => gameStore.set(rendererKindAtom, value)}
+            />
+            <ChoiceGroup
+              label="Appearance"
+              value={gameStore.get(themeAtom)}
+              choices={themes}
+              onChange={(theme) => gameStore.set(themeAtom, theme)}
+            />
           </div>
-        </fieldset>
+          <PlayerNameField
+            playerName={gameStore.get(playerNameAtom)}
+            onChange={(name) => gameStore.set(playerNameAtom, name)}
+          />
+          <fieldset class="fieldset">
+            <legend class="fieldset-legend">Audio</legend>
+            <div class="grid gap-2 sm:grid-cols-2">
+              {[
+                { label: "Sound effects", atom: effectsAtom },
+                { label: "Music", atom: musicAtom },
+              ].map(({ label, atom }) => (
+                <label class="flex min-h-11 cursor-pointer items-center justify-between rounded-field border border-base-300 px-3 text-sm">
+                  {label}
+                  <input
+                    type="checkbox"
+                    role="switch"
+                    class="toggle toggle-primary toggle-sm"
+                    checked={gameStore.get(atom)}
+                    onChange={({ currentTarget }) =>
+                      gameStore.set(atom, currentTarget.checked)
+                    }
+                  />
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        </div>
       </div>
-    </wa-dialog>
+      <form method="dialog" class="modal-backdrop">
+        <button type="submit" tabIndex={-1} aria-label="Dismiss" />
+      </form>
+    </dialog>
   );
 }

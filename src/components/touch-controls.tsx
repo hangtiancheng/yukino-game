@@ -30,6 +30,7 @@ export function TouchControls({
     }
     return (
       <button
+        class="btn"
         type="button"
         aria-label={label}
         onPointerDown={onDown}
@@ -52,7 +53,7 @@ export function TouchControls({
     return (
       <button
         type="button"
-        class={input === "hard-drop" ? "touch-drop" : undefined}
+        class={input === "hard-drop" ? "btn btn-primary" : "btn"}
         aria-label={label}
         onClick={() => {
           onInteraction();
@@ -72,7 +73,12 @@ export function TouchControls({
       {action("hold", "Hold", "Hold")}
       {action("rotate-cw", "Spin", "Spin")}
       {action("hard-drop", "Drop", "Drop")}
-      <button type="button" aria-label="Restart run" onClick={onRestart}>
+      <button
+        class="btn max-[375px]:hidden"
+        type="button"
+        aria-label="Restart run"
+        onClick={onRestart}
+      >
         ↺
       </button>
     </div>

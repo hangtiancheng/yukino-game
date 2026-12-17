@@ -27,6 +27,11 @@ describe("GameHud", () => {
     expect(screen.getByText("Level")).toBeInTheDocument();
     expect(screen.getByText("00:12")).toBeInTheDocument();
     expect(screen.getByText("Difficulty medium")).toBeInTheDocument();
+    const progress = screen.getByRole("progressbar", {
+      name: "Lines toward next level",
+    });
+    expect(progress).toHaveValue(2);
+    expect(progress).toHaveProperty("max", 10);
   });
 
   it("counts up after scoring and snaps to zero on restart", async () => {

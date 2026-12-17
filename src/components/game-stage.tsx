@@ -143,12 +143,7 @@ export class GameStage extends LitElement {
   private readonly handleKeyDown = (event: KeyboardEvent): void => {
     if (!this.session?.windowActive) return;
     if (
-      event
-        .composedPath()
-        .some(
-          (node) =>
-            node instanceof HTMLElement && node.localName === "wa-button",
-        ) &&
+      event.composedPath().some((node) => node instanceof HTMLButtonElement) &&
       (event.code === "Space" || event.code === "Enter")
     )
       return;
@@ -168,14 +163,7 @@ export class GameStage extends LitElement {
   };
 
   private readonly focusBoardOnPointer = (event: PointerEvent): void => {
-    if (
-      !event
-        .composedPath()
-        .some(
-          (node) =>
-            node instanceof HTMLElement && node.localName === "wa-button",
-        )
-    )
+    if (!event.composedPath().some((node) => node instanceof HTMLButtonElement))
       this.focusGame();
   };
 

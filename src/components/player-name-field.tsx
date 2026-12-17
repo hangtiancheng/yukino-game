@@ -1,9 +1,7 @@
-import "@awesome.me/webawesome/dist/components/input/input.js";
 import type { TemplateResult } from "@yukino.js/lit-jsx";
 
 import { playerNameSchema } from "@/schema";
 import type { PlayerName } from "@/schema";
-import "./web-awesome";
 
 interface PlayerNameFieldProps {
   playerName: PlayerName;
@@ -17,20 +15,29 @@ export function PlayerNameField({
   onChange,
 }: PlayerNameFieldProps): TemplateResult {
   return (
-    <wa-input
-      label="Player name"
-      hint={hint}
-      maxlength={16}
-      value={playerName}
-      onChange={({ currentTarget }) => {
-        const parsed = playerNameSchema.safeParse(currentTarget.value);
-        if (parsed.success) {
-          currentTarget.value = parsed.data;
-          onChange(parsed.data);
-        } else {
-          currentTarget.value = playerName;
-        }
-      }}
-    />
+    <div class="fieldset">
+      <label class="fieldset-legend" htmlFor="player-name">
+        Player name
+      </label>
+      <input
+        class="input w-full input-primary"
+        id="player-name"
+        aria-describedby="player-name-hint"
+        maxLength={16}
+        value={playerName}
+        onChange={({ currentTarget }) => {
+          const parsed = playerNameSchema.safeParse(currentTarget.value);
+          if (parsed.success) {
+            currentTarget.value = parsed.data;
+            onChange(parsed.data);
+          } else {
+            currentTarget.value = playerName;
+          }
+        }}
+      />
+      <p id="player-name-hint" class="text-muted">
+        {hint}
+      </p>
+    </div>
   );
 }

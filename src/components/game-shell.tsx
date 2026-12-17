@@ -80,12 +80,6 @@ export class GameShell extends LitElement {
           onToggleTheme={this.toggleTheme}
         />
         <main class="main-content">
-          <div class={this.immersive ? "sr-only" : "intro"}>
-            <h1>Yukino Game</h1>
-            {!this.immersive ? (
-              <p>Stack falling blocks, clear rows, and beat your best score.</p>
-            ) : null}
-          </div>
           <div class="play-layout">
             <div class="console">
               {hud}
@@ -93,12 +87,13 @@ export class GameShell extends LitElement {
             </div>
             <div
               class="cabinet"
+              data-theme="dark"
               data-window-active={String(this.session.windowActive)}
             >
               <div class="cabinet-bar">
                 <div class="cabinet-status">
                   <span
-                    class="status-light"
+                    class="status-light status"
                     data-phase={phase}
                     aria-hidden="true"
                   />
@@ -111,9 +106,9 @@ export class GameShell extends LitElement {
                           ? "Paused"
                           : "Game over"}
                   </span>
-                  <wa-badge className="difficulty-badge">
+                  <span class="difficulty-badge badge badge-sm">
                     {option.label}
-                  </wa-badge>
+                  </span>
                 </div>
                 <div
                   class="cabinet-controls"
@@ -122,7 +117,7 @@ export class GameShell extends LitElement {
                 >
                   {this.immersive ? (
                     <Button
-                      className="cabinet-button"
+                      className="btn-square btn-ghost"
                       icon={this.fullscreenActive ? "minimize" : "maximize"}
                       disabled={!document.fullscreenEnabled}
                       label={
@@ -136,8 +131,8 @@ export class GameShell extends LitElement {
                   <Button
                     className={
                       phase === "paused"
-                        ? "cabinet-button resume-button"
-                        : "cabinet-button"
+                        ? "btn-square btn-primary"
+                        : "btn-square btn-ghost"
                     }
                     icon={phase === "paused" ? "play" : "pause"}
                     label={phase === "paused" ? "Resume game" : "Pause game"}
@@ -145,7 +140,7 @@ export class GameShell extends LitElement {
                     onClick={this.togglePause}
                   />
                   <Button
-                    className="cabinet-button"
+                    className="btn-square btn-ghost"
                     icon="reset"
                     label="Restart run"
                     onClick={this.restart}
@@ -173,7 +168,7 @@ export class GameShell extends LitElement {
             </div>
           ) : null}
         </main>
-        <GameSettings open={this.settingsOpen} onClose={this.closeSettings} />
+        <GameSettings onClose={this.closeSettings} />
       </div>
     );
   }
@@ -202,6 +197,7 @@ export class GameShell extends LitElement {
       this.session.controls.press("pause");
       this.session.advance();
     }
+    this.querySelector("dialog")?.showModal();
     this.settingsOpen = true;
   };
 

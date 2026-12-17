@@ -4,15 +4,14 @@ import { PlayerNameField } from "@/components/player-name-field";
 import { render } from "../render";
 
 describe("PlayerNameField", () => {
-  it("exposes a label and hint and commits valid player names", async () => {
+  it("exposes a label and hint and commits valid player names", () => {
     const onChange = vi.fn();
     const { container } = render(
       <PlayerNameField playerName="Stacker" onChange={onChange} />,
     );
-    const input = container.querySelector("wa-input")!;
-    await input.updateComplete;
-    expect(input.label).toBe("Player name");
-    expect(input.hint).toMatch(/letters, numbers/i);
+    const input = container.querySelector("input")!;
+    expect(input).toHaveAccessibleName("Player name");
+    expect(input).toHaveAccessibleDescription(/letters, numbers/i);
     input.value = "Stacker X";
     input.dispatchEvent(new Event("change"));
     expect(onChange).toHaveBeenCalledWith("Stacker X");

@@ -25,7 +25,7 @@
   },
   "license": "MIT",
   "dependencies": {
-    "@awesome.me/webawesome": "^3.15.0",
+    "@fontsource-variable/geist": "^5.3.1",
     "@yukino.js/lit-jsx": "^0.0.4",
     "@yukino.js/sentry": "^0.0.3",
     "jotai": "^2.20.3",
@@ -45,6 +45,7 @@
     "@testing-library/jest-dom": "^6.10.0",
     "@types/node": "^24.19.4",
     "@vitest/coverage-v8": "^4.1.12",
+    "daisyui": "^5.8.3",
     "eslint": "^10.16.0",
     "globals": "^17.15.0",
     "jsdom": "^29.1.1",

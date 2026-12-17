@@ -1,6 +1,6 @@
-import "@awesome.me/webawesome/dist/components/badge/badge.js";
-import "@awesome.me/webawesome/dist/components/button/button.js";
 import type { TemplateResult } from "@yukino.js/lit-jsx";
+import closeIcon from "lucide-static/icons/x.svg?url";
+import crownIcon from "lucide-static/icons/crown.svg?url";
 import keyboardIcon from "lucide-static/icons/keyboard.svg?url";
 import maximizeIcon from "lucide-static/icons/maximize-2.svg?url";
 import minimizeIcon from "lucide-static/icons/minimize-2.svg?url";
@@ -14,9 +14,10 @@ import sunIcon from "lucide-static/icons/sun.svg?url";
 import trophyIcon from "lucide-static/icons/trophy.svg?url";
 import volumeIcon from "lucide-static/icons/volume-2.svg?url";
 import muteIcon from "lucide-static/icons/volume-x.svg?url";
-import "./web-awesome";
 
 const icons = {
+  close: closeIcon,
+  crown: crownIcon,
   keyboard: keyboardIcon,
   maximize: maximizeIcon,
   minimize: minimizeIcon,
@@ -67,24 +68,34 @@ export function Button({
   expanded,
   onClick,
 }: ButtonProps): TemplateResult {
+  const props = {
+    class: `btn ${className ?? ""}`,
+    "aria-label": label,
+    title: label,
+    ...(onClick && { onClick }),
+  };
+  const content = (
+    <>
+      {icon ? <Icon name={icon} /> : null}
+      {children}
+    </>
+  );
+  if (href !== undefined)
+    return (
+      <a {...props} href={href}>
+        {content}
+      </a>
+    );
   return (
-    <wa-button
-      className={className ?? ""}
-      {...(href === undefined ? {} : { href })}
-      aria-label={label}
-      title={label ?? ""}
+    <button
+      {...props}
+      type="button"
       aria-pressed={pressed}
       aria-expanded={expanded}
       disabled={disabled}
-      {...(onClick === undefined ? {} : { onClick })}
     >
-      {icon ? (
-        <span class="button-icon" slot={children === undefined ? "" : "start"}>
-          <Icon name={icon} />
-        </span>
-      ) : null}
-      {children}
-    </wa-button>
+      {content}
+    </button>
   );
 }
 

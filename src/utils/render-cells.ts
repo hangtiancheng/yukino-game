@@ -1,6 +1,7 @@
 import {
   BOARD_ORIGIN_X,
   BOARD_ORIGIN_Y,
+  BOARD_ROWS,
   CELL_SIZE,
   HOLD_BOX,
   HOLD_CELL_SIZE,
@@ -13,7 +14,7 @@ import {
   PREVIEW_PADDING,
   PREVIEW_SHAPES,
 } from "@/constants";
-import type { ActivePiece, GameState, TetrominoType } from "@/types";
+import type { ActivePiece, BoardGrid, GameState, TetrominoType } from "@/types";
 import { getPieceCells } from "./tetromino";
 
 export type RenderCellKind = "active" | "ghost" | "hold" | "locked" | "next";
@@ -32,10 +33,22 @@ export function getRenderCellKey(cell: RenderCell): string {
   return cell.key;
 }
 
+// Decorative stack for the title screen only. The live board starts empty.
+const readyRows: BoardGrid = [
+  [null, null, null, null, null, null, null, null, "O", "O"],
+  ["I", null, null, null, null, null, null, null, "O", "O"],
+  ["I", "O", "O", null, null, null, null, "T", "T", "T"],
+  ["I", "O", "O", "L", null, null, "S", "S", "T", "J"],
+  ["I", "L", "L", "L", null, "S", "S", "J", "J", "J"],
+];
+
 export function collectRenderCells(state: GameState): RenderCell[] {
   const cells: RenderCell[] = [];
 
-  state.board.forEach((rowCells, row): void => {
+  const ready = state.phase === "ready";
+  const rows = ready ? readyRows : state.board;
+  rows.forEach((rowCells, index): void => {
+    const row = BOARD_ROWS - rows.length + index;
     rowCells.forEach((cell, col): void => {
       if (cell === null) {
         return;
@@ -54,7 +67,7 @@ export function collectRenderCells(state: GameState): RenderCell[] {
 
   const active = state.active;
   if (active !== null) {
-    if (state.ghostY > active.y) {
+    if (!ready && state.ghostY > active.y) {
       appendPieceCells(cells, { ...active, y: state.ghostY }, "g", "ghost");
     }
     appendPieceCells(cells, active, "a", "active");
@@ -124,8 +137,8 @@ function appendPreviewCells(
     width = Math.max(width, offsetX + 1);
     height = Math.max(height, offsetY + 1);
   }
-  const marginX = Math.floor((PREVIEW_BOX_COLUMNS - width) / 2);
-  const marginY = Math.floor((PREVIEW_BOX_ROWS - height) / 2);
+  const marginX = (PREVIEW_BOX_COLUMNS - width) / 2;
+  const marginY = (PREVIEW_BOX_ROWS - height) / 2;
   shape.forEach(([offsetX, offsetY], index): void => {
     cells.push({
       key: `${keyPrefix}-${index}`,

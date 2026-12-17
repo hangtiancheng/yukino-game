@@ -18,59 +18,67 @@ interface GameHeaderProps {
 export function GameHeader(props: GameHeaderProps): TemplateResult {
   return (
     <header class="topbar">
-      <a
-        class="wordmark"
-        href={props.homeHref}
-        onClick={props.onHome}
-        aria-label="Yukino home"
-      >
-        <GameMark />
-        <span>Yukino</span>
-      </a>
-      <nav class="toolbar" aria-label="Game options">
-        <Button
-          className="tool theme-tool"
-          label="Toggle light or dark mode"
-          onClick={props.onToggleTheme}
-        >
-          <span class="theme-light">
-            <Icon name="moon" />
-          </span>
-          <span class="theme-dark">
-            <Icon name="sun" />
-          </span>
-        </Button>
-        <Button
-          className="tool sound-tool"
-          label={
-            props.effectsEnabled ? "Mute sound effects" : "Enable sound effects"
-          }
-          pressed={props.effectsEnabled}
-          onClick={props.onToggleSound}
-        >
-          <Icon name={props.effectsEnabled ? "volume" : "mute"} />
-        </Button>
-        <Button
-          className="tool settings-tool"
-          icon="settings"
-          label="Settings"
-          expanded={props.settingsOpen}
-          onClick={props.onSettings}
-        >
-          <span class="toolbar-text">Settings</span>
-        </Button>
-        <Button
-          className="tool fullscreen-tool"
-          icon={props.immersive ? "minimize" : "maximize"}
-          label={props.immersive ? "Exit fullscreen" : "Open fullscreen"}
-          href={props.immersive ? props.homeHref : props.fullscreenHref}
-          onClick={props.immersive ? props.onHome : props.onFullscreen}
-        >
-          <span class="toolbar-text">
-            {props.immersive ? "Exit fullscreen" : "Fullscreen"}
-          </span>
-        </Button>
-      </nav>
+      <div class="navbar">
+        <h1>
+          <a
+            class="wordmark"
+            href={props.homeHref}
+            onClick={props.onHome}
+            aria-label="Yukino Game home"
+          >
+            <GameMark />
+            <span>
+              Yukino<span class="max-sm:sr-only"> Game</span>
+            </span>
+          </a>
+        </h1>
+        <nav class="toolbar" aria-label="Game options">
+          <Button
+            className="btn-square btn-ghost"
+            label="Toggle light or dark mode"
+            onClick={props.onToggleTheme}
+          >
+            <span class="theme-light">
+              <Icon name="moon" />
+            </span>
+            <span class="theme-dark">
+              <Icon name="sun" />
+            </span>
+          </Button>
+          <Button
+            className="btn-square btn-ghost"
+            label={
+              props.effectsEnabled
+                ? "Mute sound effects"
+                : "Enable sound effects"
+            }
+            pressed={props.effectsEnabled}
+            onClick={props.onToggleSound}
+          >
+            <Icon name={props.effectsEnabled ? "volume" : "mute"} />
+          </Button>
+          <Button
+            className="tool btn-ghost"
+            icon="settings"
+            label="Settings"
+            expanded={props.settingsOpen}
+            onClick={props.onSettings}
+          >
+            <span class="toolbar-text">Settings</span>
+          </Button>
+          <Button
+            className="tool btn-neutral"
+            icon={props.immersive ? "minimize" : "maximize"}
+            label={props.immersive ? "Exit fullscreen" : "Fullscreen"}
+            href={props.immersive ? props.homeHref : props.fullscreenHref}
+            onClick={props.immersive ? props.onHome : props.onFullscreen}
+          >
+            <span class="toolbar-text">
+              {props.immersive ? "Exit fullscreen" : "Fullscreen"}
+            </span>
+          </Button>
+        </nav>
+      </div>
     </header>
   );
 }
@@ -87,7 +95,7 @@ const hints = [
 
 export function KeyboardHints(): TemplateResult {
   return (
-    <section class="keyboard-guide" aria-label="Keyboard controls">
+    <section class="keyboard-guide card" aria-label="Keyboard controls">
       <h2>
         <Icon name="keyboard" /> Controls
       </h2>
@@ -97,7 +105,7 @@ export function KeyboardHints(): TemplateResult {
             <span>{hint.at(-1)}</span>
             <span>
               {hint.slice(0, -1).map((key) => (
-                <kbd>{key}</kbd>
+                <kbd class="kbd kbd-sm">{key}</kbd>
               ))}
             </span>
           </span>

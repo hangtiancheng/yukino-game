@@ -1,5 +1,4 @@
 import { createRoot } from "@yukino.js/lit-jsx";
-import "@awesome.me/webawesome/dist/styles/themes/default.css";
 import "./index.css";
 
 import { AppRouter } from "./pages/router";

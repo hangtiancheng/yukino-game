@@ -1,6 +1,4 @@
-import "@awesome.me/webawesome/dist/components/radio-group/radio-group.js";
 import type { TemplateResult } from "@yukino.js/lit-jsx";
-import "./web-awesome";
 
 interface Choice<Value extends string> {
   value: Value;
@@ -22,23 +20,24 @@ export function ChoiceGroup<Value extends string>({
   onChange: (value: NoInfer<Value>) => void;
 }): TemplateResult {
   return (
-    <wa-radio-group
-      className={`choice-group ${className}`.trimEnd()}
-      label={label}
-      value={value}
-      onChange={({ currentTarget }) => {
-        const choice = choices.find(
-          (option) => option.value === currentTarget.value,
-        );
-        if (choice) onChange(choice.value);
-      }}
-    >
-      {choices.map(({ value, label, detail }) => (
-        <wa-radio appearance="button" value={value}>
-          {label}
-          {detail ? <small>{detail}</small> : null}
-        </wa-radio>
-      ))}
-    </wa-radio-group>
+    <fieldset class={`choice-group fieldset ${className}`}>
+      <legend class="fieldset-legend">{label}</legend>
+      <div class="choice-options">
+        {choices.map((choice) => (
+          <label class="choice btn btn-ghost">
+            <input
+              class="absolute inset-0 size-full cursor-pointer opacity-0"
+              type="radio"
+              name={label}
+              value={choice.value}
+              checked={value === choice.value}
+              onChange={() => onChange(choice.value)}
+            />
+            {choice.label}
+            {choice.detail ? <small>{choice.detail}</small> : null}
+          </label>
+        ))}
+      </div>
+    </fieldset>
   );
 }

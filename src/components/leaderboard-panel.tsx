@@ -10,21 +10,21 @@ export function LeaderboardPanel({
   entries: LeaderboardEntry[];
 }): TemplateResult {
   return (
-    <section class="info-card leaderboard">
+    <section class="info-card leaderboard card">
       <h2>
         <Icon name="trophy" /> Top scores
       </h2>
       {entries.length === 0 ? (
-        <p class="leaderboard-empty">
-          No runs recorded yet. Finish a run to set your first score.
+        <p class="max-w-[36ch]">
+          No runs recorded yet. Finish a game to see your score here.
         </p>
       ) : (
-        <ol>
+        <ol class="list">
           {repeat(
             entries,
             (entry) => entry.id,
             (entry, index) => (
-              <li>
+              <li class="list-row">
                 <span class="leaderboard-rank">{index + 1}</span>
                 <span class="leaderboard-name">
                   {entry.playerName}
@@ -32,7 +32,9 @@ export function LeaderboardPanel({
                     {entry.lines} lines · Lv {entry.level}
                   </small>
                 </span>
-                <wa-badge>{entry.difficulty}</wa-badge>
+                <span class="badge badge-soft badge-sm capitalize badge-primary">
+                  {entry.difficulty}
+                </span>
                 <strong>{entry.score.toLocaleString("en-US")}</strong>
               </li>
             ),

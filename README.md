@@ -14,7 +14,7 @@ A guideline-style falling-block game. Stack tetrominoes, chase TETRIS lines and 
 - **Dual renderers, one visual language** — switch at runtime between a CSS-styled DOM renderer and a PixiJS WebGL renderer. Both consume a shared palette and a shared cell-layout description, so switching renderers keeps the same board and previews.
 - **Four difficulty tiers** — start level and score multiplier scale from Low (Lv1, x1) to Hell (Lv10, x3).
 - **Audio** — Web Audio synthesizes short clicks for movement and drops, and layered chimes for clears and level-ups. Sound effects and looping music have independent switches in Settings.
-- **Appearance** — a light orange theme based on Alibaba Orange. Choose System, Light, or Dark in Settings.
+- **Appearance** — light and dark daisyUI themes with violet accents. Choose System, Light, or Dark in Settings.
 - **Installable PWA** — offline-capable via a Workbox service worker; the app shell is precached, and a separate runtime cache handles the background track.
 - **Local leaderboard** — scores, lines, level, difficulty, and player name persist in `localStorage`, validated with Zod on every read.
 
@@ -54,7 +54,7 @@ Level rises every 10 cleared lines; gravity follows the guideline curve `(0.8 �
 
 | Layer                          | Technology                                         |
 | ------------------------------ | -------------------------------------------------- |
-| UI                             | Lit, `@yukino.js/lit-jsx`, Web Awesome, CSS        |
+| UI                             | Lit, `@yukino.js/lit-jsx`, Tailwind CSS, daisyUI   |
 | State                          | Lit reactive controllers and Jotai vanilla storage |
 | Rendering                      | DOM and lazy-loaded PixiJS WebGL                   |
 | Routing                        | History router from `@yukino.js/lit-jsx/community` |

@@ -60,9 +60,8 @@ function createPanelLabel(text: string, position: StagePoint): Text {
   const label = new Text({
     style: {
       fill: gameTheme.labelText,
-      fontFamily:
-        '"Avenir Next", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif',
-      fontSize: 12,
+      fontFamily: "Geist, system-ui, sans-serif",
+      fontSize: 15,
       fontWeight: "600",
       letterSpacing: 0.3,
     },
