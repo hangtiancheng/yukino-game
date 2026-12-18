@@ -38,16 +38,13 @@
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-@font-face {
-  font-family: Geist;
-  font-weight: 100 900;
-  font-display: swap;
-  src: url("@fontsource-variable/geist/files/geist-latin-wght-normal.woff2")
-    format("woff2");
-}
-
 @theme {
-  --font-sans: Geist, system-ui, sans-serif;
+  --font-sans:
+    "Sarasa Gothic SC", "PingFang SC", "Microsoft YaHei", "Yukino",
+    "Maple Mono", Menlo, "Cascadia Code", sans-serif;
+  --font-mono:
+    "Yukino", "Maple Mono", Menlo, "Cascadia Code", "Sarasa Gothic SC",
+    "PingFang SC", "Microsoft YaHei", monospace;
   --color-muted: #626679;
   --color-cabinet: #191b2a;
   --color-cabinet-bar: #202233;
