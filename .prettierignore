@@ -1,0 +1,9 @@
+pnpm-lock.yaml
+dist
+coverage
+node_modules
+storybook-static
+test-results
+.yukino
+logs
+playwright-report

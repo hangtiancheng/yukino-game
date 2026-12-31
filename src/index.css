@@ -1,0 +1,648 @@
+@import "tailwindcss";
+
+@plugin "daisyui" {
+  themes: false;
+}
+
+@plugin "daisyui/theme" {
+  name: "light";
+  default: true;
+  --color-base-100: #ffffff;
+  --color-base-200: #f6f7fb;
+  --color-base-300: #e1e3ec;
+  --color-base-content: #1b1b29;
+  --color-primary: #6643d8;
+  --color-primary-content: #fff;
+  --color-neutral: #232331;
+  --color-neutral-content: #fff;
+  --radius-field: 0.55rem;
+  --radius-box: 0.875rem;
+  --depth: 0;
+}
+
+@plugin "daisyui/theme" {
+  name: "dark";
+  --color-base-100: #1a1b26;
+  --color-base-200: #101117;
+  --color-base-300: #323443;
+  --color-base-content: #f5f5fc;
+  --color-primary: #bba8ff;
+  --color-primary-content: #20144a;
+  --color-neutral: #efeff8;
+  --color-neutral-content: #1b1b29;
+  --radius-field: 0.55rem;
+  --radius-box: 0.875rem;
+  --depth: 0;
+  --noise: 0;
+}
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme {
+  --font-sans:
+    "Sarasa Gothic SC", "PingFang SC", "Microsoft YaHei", "SF Mono", Menlo,
+    "Cascadia Code", ui-sans-serif, system-ui, sans-serif;
+  --font-mono:
+    "SF Mono", Menlo, "Cascadia Code", "Sarasa Gothic SC", "PingFang SC",
+    "Microsoft YaHei", monospace;
+  --font-display: var(--font-sans);
+  --font-heading: var(--font-sans);
+  --color-muted: #626679;
+  --shadow-panel: 0 2px 5px #16162f06, 0 1px 2px #16162f04;
+}
+
+@layer base {
+  [data-theme="dark"] {
+    --color-muted: #b1b4c8;
+  }
+
+  :root {
+    --play-height: calc(
+      100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)
+    );
+  }
+
+  body {
+    @apply bg-base-200 font-sans text-base-content antialiased;
+  }
+
+  yukino-app,
+  yukino-game,
+  yukino-stage {
+    @apply block;
+  }
+}
+
+@layer utilities {
+  .icon {
+    @apply inline-block size-[1.125rem] flex-none bg-current align-middle [mask:var(--icon-url)_center_/_contain_no-repeat] forced-colors:bg-[ButtonText];
+  }
+
+  :is(a, button, input):focus-visible,
+  .choice:has(:focus-visible) {
+    @apply outline-2 outline-offset-2 outline-primary;
+  }
+
+  .btn {
+    @apply gap-2 font-medium;
+  }
+
+  .app-layout {
+    @apply px-[max(env(safe-area-inset-left),env(safe-area-inset-right))] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)];
+  }
+
+  .btn-primary {
+    @apply border-primary/20 bg-[#e3dbff] text-[#4b2aab] shadow-xs hover:bg-[#d6caff] active:bg-[#cbbcff] dark:bg-primary dark:text-primary-content dark:hover:bg-primary/90;
+  }
+
+  .toolbar,
+  .cabinet-controls {
+    @apply text-muted;
+  }
+
+  .topbar {
+    @apply border-b border-base-300 bg-base-100;
+  }
+
+  .topbar .navbar,
+  .main-content {
+    @apply mx-auto w-full max-w-[64rem] px-3 sm:px-6;
+  }
+
+  .topbar .navbar {
+    @apply flex justify-between gap-2 py-2 sm:min-h-18;
+  }
+
+  .wordmark {
+    @apply flex items-center gap-2.5 rounded-field text-lg font-bold tracking-tight whitespace-nowrap sm:text-xl;
+  }
+
+  .game-mark {
+    @apply inline-grid size-9 shrink-0 grid-cols-[repeat(3,6px)] grid-rows-[repeat(2,6px)] place-content-center gap-0.5 rounded-[10px] bg-primary/10 text-primary;
+  }
+
+  .game-mark i {
+    @apply size-full rounded-[1.5px] bg-current;
+  }
+
+  .game-mark i:first-child {
+    @apply col-start-2;
+  }
+
+  .game-mark i:nth-child(n + 2) {
+    @apply row-start-2;
+  }
+
+  .toolbar,
+  .cabinet-controls {
+    @apply flex shrink-0 items-center gap-1;
+  }
+
+  .toolbar .tool {
+    @apply max-sm:size-10 max-sm:p-0;
+  }
+
+  .theme-light {
+    @apply dark:hidden;
+  }
+
+  .theme-dark {
+    @apply hidden dark:inline;
+  }
+
+  .toolbar-text {
+    @apply max-sm:hidden;
+  }
+
+  .wordmark > span:last-child {
+    @apply max-[350px]:sr-only;
+  }
+
+  .main-content {
+    @apply py-4 sm:pt-7 sm:pb-12;
+  }
+
+  .play-layout,
+  .info-layout {
+    @apply grid gap-4 sm:grid-cols-[minmax(0,1.6fr)_minmax(16rem,1fr)] sm:gap-5 lg:gap-6;
+  }
+
+  .console {
+    @apply flex min-w-0 flex-col gap-4 sm:col-start-2 sm:row-start-1 sm:gap-5 lg:gap-6;
+  }
+
+  .card,
+  .scoring {
+    @apply min-w-0 border border-base-300 bg-base-100 shadow-panel;
+  }
+
+  .score-panel,
+  .keyboard-guide,
+  .leaderboard,
+  .scoring .collapse-title {
+    @apply p-4 lg:p-5;
+  }
+
+  .score-panel {
+    @apply max-sm:py-2.5;
+  }
+
+  .score-panel .stats {
+    @apply grid overflow-visible rounded-none;
+  }
+
+  .score-panel .stat {
+    @apply min-w-0 gap-0 border-none p-0;
+  }
+
+  .score-primary {
+    @apply grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] items-start gap-2 border-b border-base-300 pb-2 sm:pb-4;
+  }
+
+  .score-best {
+    @apply text-end;
+  }
+
+  .score-best .icon {
+    @apply mr-1 size-4 text-amber-600 dark:text-amber-400;
+  }
+
+  .stat-title,
+  .level-progress {
+    @apply text-xs font-medium text-muted sm:text-[0.8125rem];
+  }
+
+  .stat-value {
+    @apply text-base font-semibold tracking-tight [overflow-wrap:anywhere] whitespace-normal tabular-nums sm:text-xl;
+  }
+
+  .score-readout strong {
+    @apply text-[clamp(1.625rem,3.5vw,2.5rem)] leading-tight font-bold tracking-[-0.035em] text-primary;
+  }
+
+  .score-best strong {
+    @apply leading-[1.6];
+  }
+
+  .score-metrics {
+    @apply grid-cols-3 pt-2 sm:pt-4;
+  }
+
+  .score-metrics .hud-item + .hud-item {
+    @apply pl-[18%];
+  }
+
+  .level-progress {
+    @apply mt-4 grid gap-2 max-sm:hidden;
+  }
+
+  .keyboard-guide {
+    @apply flex-1 max-sm:hidden pointer-coarse:hidden;
+  }
+
+  .keyboard-guide h2,
+  .info-card h2 {
+    @apply flex items-center gap-2.5 font-semibold tracking-tight;
+  }
+
+  :is(.keyboard-guide, .info-card) h2 .icon {
+    @apply text-primary;
+  }
+
+  .key-hint {
+    @apply flex min-h-7 items-center justify-between gap-1.5 text-sm text-muted lg:min-h-9;
+  }
+
+  .key-hint > span:last-child {
+    @apply inline-flex gap-1;
+  }
+
+  .kbd {
+    @apply min-w-7 rounded-md border-base-300 bg-base-100 px-2 font-sans text-xs font-medium shadow-[0_2px_0_var(--color-base-300)];
+  }
+
+  .cabinet {
+    @apply isolate min-w-0 self-start overflow-hidden rounded-box border border-base-300 bg-base-100 shadow-panel sm:col-start-1 sm:row-start-1;
+    @apply data-[window-active=true]:border-primary/25 data-[window-active=true]:has-[.game-stage:focus-visible]:ring-2 data-[window-active=true]:has-[.game-stage:focus-visible]:ring-primary/20;
+  }
+
+  .cabinet-bar {
+    @apply flex min-h-13 items-center justify-between gap-1 border-b border-base-300 bg-base-100 py-1 pr-2 pl-4 sm:min-h-14 sm:pr-3 sm:pl-5;
+  }
+
+  .cabinet-status {
+    @apply flex items-center gap-2 text-sm font-medium whitespace-nowrap;
+  }
+
+  .status-light {
+    @apply bg-emerald-400 shadow-none data-[phase=lost]:bg-rose-400 data-[phase=paused]:bg-amber-300;
+  }
+
+  .game-stage {
+    @apply [container-type:inline-size] relative isolate aspect-[560/540] overflow-hidden bg-[#f4f5fc] outline-none dark:bg-[#191b2a];
+    @apply forced-colors:focus-visible:outline-2 forced-colors:focus-visible:-outline-offset-4 forced-colors:focus-visible:outline-[Highlight];
+  }
+
+  .stage-scene {
+    @apply pointer-events-none absolute top-0 left-0 h-(--scene-height) w-(--scene-width) origin-top-left scale-[var(--scene-scale,1)];
+  }
+
+  .pixi-surface,
+  .dom-renderer {
+    @apply absolute inset-0;
+  }
+
+  .pixi-surface canvas {
+    @apply block;
+  }
+
+  .board-backing,
+  .board-grid,
+  .preview-label,
+  .preview-box,
+  .board-cell {
+    @apply absolute top-(--y) left-(--x);
+  }
+
+  .board-backing,
+  .board-grid,
+  .preview-box,
+  .board-cell {
+    @apply h-(--height) w-(--width);
+  }
+
+  .board-grid {
+    @apply [--line:max(1px,calc(1px/var(--scene-scale,1)))];
+    @apply bg-[linear-gradient(90deg,var(--color-base-300)_var(--line),transparent_var(--line)),linear-gradient(var(--color-base-300)_var(--line),transparent_var(--line))] bg-size-[var(--cell-size)_var(--cell-size)] opacity-60;
+  }
+
+  .board-cell {
+    @apply rounded-[3px] border border-(--cell-stroke)/20 bg-(--cell-color) opacity-(--cell-opacity) forced-colors:[forced-color-adjust:none];
+  }
+
+  .board-cell.ghost-cell {
+    @apply border-2 border-(--cell-color) bg-[color:color-mix(in_srgb,var(--cell-color)_var(--ghost-opacity),transparent)];
+  }
+
+  .transition-overlay {
+    @apply pointer-events-none absolute inset-0 grid place-items-center;
+  }
+
+  .transition-overlay:not([data-phase="ready"]) {
+    @apply bg-base-200/65 backdrop-blur-xs dark:bg-[#0b0c18]/60;
+  }
+
+  .transition-card {
+    @apply pointer-events-auto grid w-[min(16.5rem,64%)] justify-items-center gap-2 rounded-box border border-base-300 bg-base-100 px-3 py-5 text-center shadow-lg;
+  }
+
+  [data-phase="ready"] .transition-card {
+    @apply w-[45%] -translate-y-[6%] gap-[1.4cqw] rounded-none border-none bg-base-100/95 px-0 py-[4cqw] shadow-none dark:bg-[#10111d]/95;
+  }
+
+  .transition-card h2 {
+    @apply text-[clamp(0.9375rem,5cqw,1.75rem)] leading-tight font-semibold tracking-tight;
+  }
+
+  .transition-card p {
+    @apply text-[clamp(0.75rem,2.5cqw,0.9375rem)] leading-snug text-muted;
+  }
+
+  .transition-card .btn {
+    @apply mt-2 min-h-11 min-w-[clamp(7rem,30cqw,12rem)] gap-1.5 px-[2cqw] text-[clamp(0.875rem,2.8cqw,1rem)] font-semibold whitespace-nowrap;
+  }
+
+  .running-message,
+  .renderer-status {
+    @apply pointer-events-none absolute z-1 rounded bg-base-100/90 px-1.5 py-px text-[clamp(0.625rem,2.5cqw,0.875rem)] leading-tight;
+  }
+
+  .running-message {
+    @apply top-[31%] left-[5%] w-1/5 bg-transparent px-0 text-muted;
+  }
+
+  .renderer-status {
+    @apply top-1 left-1;
+  }
+
+  .touch-controls {
+    @apply hidden grid-cols-7 gap-1 border-t border-base-300 bg-base-100 px-2 pt-2 pb-2 max-[375px]:grid-cols-6 max-sm:grid pointer-coarse:grid;
+  }
+
+  .touch-controls .btn {
+    @apply min-h-11 min-w-0 touch-none px-0.5 text-sm select-none active:scale-95;
+  }
+
+  .info-layout {
+    @apply mt-4 items-start sm:mt-5 lg:mt-6;
+  }
+
+  .info-card p {
+    @apply mt-2 text-sm leading-relaxed text-muted;
+  }
+
+  .scoring .collapse-title {
+    @apply pr-10;
+  }
+
+  .scoring .collapse-title::after {
+    @apply top-7 text-muted lg:top-8;
+  }
+
+  .scoring .collapse-content {
+    @apply lg:px-5;
+  }
+
+  .leaderboard .list {
+    @apply mt-3;
+  }
+
+  .leaderboard .list-row {
+    @apply grid-cols-[max-content_minmax(0,1fr)_max-content_max-content] items-center gap-2 px-0 py-3 text-sm last:pb-0;
+  }
+
+  .leaderboard-rank {
+    @apply inline-grid size-7 place-items-center rounded-md bg-base-200 text-xs font-semibold text-muted;
+  }
+
+  .leaderboard-name {
+    @apply font-semibold [overflow-wrap:anywhere];
+  }
+
+  .leaderboard-name small {
+    @apply block font-normal text-muted;
+  }
+
+  .leaderboard li > strong,
+  .scoring-table td {
+    @apply text-end tabular-nums;
+  }
+
+  .scoring-table {
+    @apply mt-2;
+  }
+
+  .scoring-table :is(th, td) {
+    @apply px-0 py-2 font-medium;
+  }
+
+  .scoring-table td {
+    @apply text-muted;
+  }
+
+  .modal-box {
+    @apply max-h-[calc(var(--play-height)_-_2rem)] max-w-[35rem] border border-base-300 p-4 sm:p-6;
+  }
+
+  .settings-content {
+    @apply mt-2 grid gap-3;
+  }
+
+  .settings-choices {
+    @apply grid gap-3 sm:grid-cols-[2fr_3fr];
+  }
+
+  .fieldset-legend {
+    @apply text-sm font-medium;
+  }
+
+  .choice-options {
+    @apply grid auto-cols-fr grid-flow-col gap-1 rounded-xl bg-base-200 p-1;
+  }
+
+  .difficulty-grid .choice-options {
+    @apply grid-flow-row grid-cols-4 max-[30rem]:grid-cols-2;
+  }
+
+  .choice {
+    @apply relative flex h-auto min-h-10 flex-col gap-0.5 border-transparent px-1 py-2 text-muted;
+  }
+
+  .choice:has(:checked) {
+    @apply border-base-300 bg-base-100 font-semibold text-primary shadow-sm;
+  }
+
+  .choice small {
+    @apply text-xs font-normal text-muted;
+  }
+
+  .settings-content .input {
+    @apply min-h-11 border-base-300 text-base focus:border-primary;
+  }
+
+  @media (width < 40rem) and (height < 45rem) {
+    .main-content {
+      @apply py-2;
+    }
+
+    .play-layout {
+      @apply gap-2;
+    }
+
+    .score-panel {
+      @apply flex-row items-center justify-between gap-3;
+    }
+
+    .score-primary {
+      @apply grid-flow-row grid-cols-1 gap-0 border-none p-0;
+    }
+
+    .score-readout strong {
+      @apply text-xl;
+    }
+
+    .score-panel .score-best {
+      @apply flex items-center gap-1;
+    }
+
+    .score-best strong {
+      @apply text-xs;
+    }
+
+    .score-metrics {
+      @apply flex-1 pt-0;
+    }
+
+    .score-metrics .hud-item + .hud-item {
+      @apply border-0 pl-0;
+    }
+  }
+
+  .immersive .main-content {
+    @apply max-w-none py-3;
+  }
+
+  .immersive .play-layout {
+    @apply mx-auto w-fit max-w-full grid-cols-[minmax(0,1fr)] sm:grid-cols-[minmax(0,min(64vw,max(16rem,calc((var(--play-height)_-_9.75rem)*1.037))))_minmax(11rem,16rem)];
+  }
+
+  .immersive .cabinet,
+  .immersive .console {
+    @apply max-sm:mx-auto max-sm:w-[min(100vw_-_1.5rem,max(17rem,calc((var(--play-height)_-_16rem)*1.037)))];
+  }
+
+  .immersive .score-primary {
+    @apply sm:grid-flow-row sm:grid-cols-1;
+  }
+
+  .immersive .score-best {
+    @apply sm:text-start;
+  }
+
+  /* Reserve room for touch controls before a run starts. */
+  @media (width < 40rem) {
+    .play-layout .cabinet {
+      @apply mx-auto w-full max-w-[max(17rem,calc((var(--play-height)_-_21.5rem)*1.037))];
+    }
+
+    .cabinet-bar {
+      @apply max-[375px]:pr-1 max-[375px]:pl-3;
+    }
+
+    .cabinet-status {
+      @apply max-[375px]:gap-1 max-[375px]:text-xs;
+    }
+  }
+
+  @media (width < 40rem) and (height < 45rem) {
+    .play-layout .cabinet {
+      @apply max-w-[max(17rem,calc((var(--play-height)_-_18rem)*1.037))];
+    }
+  }
+
+  @media (width >= 40rem) and (pointer: coarse) {
+    .play-layout .cabinet {
+      @apply w-full max-w-[calc((var(--play-height)_-_14.5rem)*1.037)] justify-self-center;
+    }
+  }
+
+  @media (orientation: landscape) and (height <= 38rem) and (min-width: 32rem) and (pointer: coarse) {
+    .topbar .navbar {
+      @apply min-h-0 py-1;
+    }
+
+    .app-layout .main-content {
+      @apply px-2 py-1;
+    }
+
+    .app-layout .play-layout {
+      @apply mx-auto w-full max-w-3xl grid-cols-[minmax(0,1fr)_minmax(15rem,42%)] grid-rows-[auto_auto_1fr] gap-1;
+    }
+
+    .app-layout .cabinet {
+      @apply contents;
+    }
+
+    .app-layout .console {
+      @apply col-start-2 row-start-1 w-full;
+    }
+
+    .play-layout .score-panel {
+      @apply flex-row items-center gap-4 p-2;
+    }
+
+    .play-layout .score-primary {
+      @apply block border-0 p-0;
+    }
+
+    .play-layout .score-panel .score-best,
+    .level-progress,
+    .touch-controls .btn:last-child {
+      @apply hidden;
+    }
+
+    .play-layout .score-metrics {
+      @apply flex-1 pt-0;
+    }
+
+    .play-layout .stat-value {
+      @apply text-sm;
+    }
+
+    .play-layout .score-metrics .hud-item {
+      @apply pl-0;
+    }
+
+    .play-layout yukino-stage {
+      @apply col-start-1 row-span-3 row-start-1 w-full max-w-[calc((var(--play-height)_-_4rem)*1.037)] place-self-center overflow-hidden rounded-box;
+    }
+
+    .cabinet-bar {
+      @apply col-start-2 row-start-2 min-h-0 rounded-field px-1;
+    }
+
+    .difficulty-badge {
+      @apply hidden;
+    }
+
+    .touch-controls {
+      @apply col-start-2 row-start-3 grid-cols-3 grid-rows-2 rounded-field p-1;
+    }
+
+    .touch-controls .btn {
+      @apply h-full text-base;
+    }
+  }
+
+  .message-page {
+    @apply grid min-h-dvh place-items-center p-4;
+  }
+
+  .message-page section {
+    @apply w-full max-w-sm items-start gap-3 p-6 sm:p-8;
+  }
+
+  .message-page h1 {
+    @apply text-4xl leading-none font-bold tracking-tight;
+  }
+
+  .message-page p {
+    @apply text-sm text-muted;
+  }
+}
+
+*,
+*::before,
+*::after {
+  @apply motion-reduce:[transition-duration:0.01ms] motion-reduce:[animation-duration:0.01ms];
+}

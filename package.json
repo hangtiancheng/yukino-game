@@ -1,0 +1,88 @@
+{
+  "name": "yukino-game",
+  "version": "0.0.0",
+  "private": true,
+  "description": "An offline-capable falling-block game with keyboard and touch controls, built with Lit and PixiJS.",
+  "keywords": [
+    "falling-blocks",
+    "lit",
+    "pixijs",
+    "pwa",
+    "typescript"
+  ],
+  "homepage": "https://hangtiancheng.github.io/yukino-game/",
+  "bugs": {
+    "url": "https://github.com/hangtiancheng/yukino-game/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hangtiancheng/yukino-game.git"
+  },
+  "license": "MIT",
+  "author": "hangtiancheng",
+  "type": "module",
+  "packageManager": "pnpm@12.31.0",
+  "engines": {
+    "node": ">=24",
+    "pnpm": ">=12"
+  },
+  "scripts": {
+    "dev": "vite",
+    "pwa": "pnpm dlx @vite-pwa/assets-generator --preset minimal public/h-icon.svg",
+    "build": "pnpm typecheck && vite build && node -e \"require('node:fs').copyFileSync('dist/index.html','dist/404.html')\"",
+    "storybook": "storybook dev",
+    "build:storybook": "storybook build",
+    "lint": "eslint . --max-warnings 0",
+    "lint:fix": "eslint ./ --fix",
+    "typecheck": "tsc -b --noEmit",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "e2e": "playwright test",
+    "format": "prettier --write .",
+    "start": "pnpm dev",
+    "preview:test": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
+    "test:unit": "pnpm test",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "pnpm build && pnpm e2e",
+    "browser:install": "playwright install chromium --only-shell",
+    "format:check": "prettier --check .",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
+    "ci": "pnpm check && pnpm test:e2e && pnpm build:storybook",
+    "sb": "pnpm storybook"
+  },
+  "dependencies": {
+    "@yukino.js/lit-jsx": "0.0.4",
+    "@yukino.js/sentry": "0.0.3",
+    "jotai": "^2.20.3",
+    "lit": "^3.3.3",
+    "lucide-static": "^1.88.0",
+    "pixi.js": "^8.23.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.2",
+    "@storybook/addon-a11y": "^10.6.10",
+    "@storybook/addon-docs": "^10.6.10",
+    "@storybook/web-components-vite": "^10.6.10",
+    "@tailwindcss/vite": "^4.3.5",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^6.10.0",
+    "@types/node": "^24.19.4",
+    "@vitest/coverage-v8": "^4.1.12",
+    "daisyui": "^5.8.3",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "jsdom": "^29.1.1",
+    "prettier": "^3.10.2",
+    "prettier-plugin-tailwindcss": "^0.8.1",
+    "storybook": "^10.6.10",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.75.0",
+    "vite": "^8.4.1",
+    "vite-plugin-pwa": "^1.3.0",
+    "vitest": "^4.1.12"
+  }
+}
